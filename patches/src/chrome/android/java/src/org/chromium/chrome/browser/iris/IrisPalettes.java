@@ -8,7 +8,7 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
 
 /**
- * Iris colour palettes on Android (114, same as desktop). The chosen palette is stored as a plain app
+ * Iris colour palettes on Android (117, same as desktop). The chosen palette is stored as a plain app
  * preference ({@link #PREF}, index) and applied as a theme overlay when its
  * light/dark kind matches the current mode (choosing a palette also switches the mode).
  */
@@ -134,10 +134,13 @@ public final class IrisPalettes {
         "Serendipity Morning",
         "Snow Light",
         "Tempus Day",
-        "Tokyo Night Light"
+        "Tokyo Night Light",
+        "Catppuccin Mocha Rainbow",
+        "Dracula Rainbow",
+        "Tokyo Night Rainbow"
     };
 
-    public static final boolean[] DARK = {true, true, true, false, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false};
+    public static final boolean[] DARK = {true, true, true, false, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true};
 
     private static final int[] STYLES = {
         R.style.ThemeOverlay_Iris_Palette0,
@@ -253,7 +256,10 @@ public final class IrisPalettes {
         R.style.ThemeOverlay_Iris_Palette110,
         R.style.ThemeOverlay_Iris_Palette111,
         R.style.ThemeOverlay_Iris_Palette112,
-        R.style.ThemeOverlay_Iris_Palette113
+        R.style.ThemeOverlay_Iris_Palette113,
+        R.style.ThemeOverlay_Iris_Palette114,
+        R.style.ThemeOverlay_Iris_Palette115,
+        R.style.ThemeOverlay_Iris_Palette116
     };
 
     private IrisPalettes() {}

@@ -2,7 +2,9 @@
 
 #include "chrome/browser/ui/color/iris_theme_mixer.h"
 
+#include <array>
 #include <functional>
+#include <iterator>
 #include <string>
 
 #include "base/containers/flat_map.h"
@@ -15,6 +17,7 @@
 #include "ui/color/color_provider_key.h"
 #include "ui/color/color_recipe.h"
 #include "ui/color/color_transform.h"
+#include "ui/color/iris_palettes.h"
 
 namespace iris_theme {
 namespace {
@@ -74,11 +77,55 @@ std::optional<SkColor> ParseColor(std::string_view text) {
 
 void AddIrisThemeMixer(ui::ColorProvider* provider,
                        const ui::ColorProviderKey& key) {
-  if (Colors().empty() ||
-      key.contrast_mode == ui::ColorProviderKey::ContrastMode::kHigh) {
+  if (key.contrast_mode == ui::ColorProviderKey::ContrastMode::kHigh) {
+    return;
+  }
+  // Banner palettes (picked in Customize; ui/color/iris_palettes.h) carry
+  // per-item colours. Same conditions as the palette mixer in
+  // ui/color/color_mixers.cc: not under an installed/GTK/Qt theme.
+  const ui::iris::Palette* banner =
+      key.custom_theme ? nullptr : ui::iris::PaletteForSeed(key.user_color);
+  if (banner && !banner->toolbar_icons) {
+    banner = nullptr;
+  }
+  if (Colors().empty() && !banner) {
     return;
   }
   ui::ColorMixer& mixer = provider->AddMixer();
+
+  // Settings side-menu icons: Chromium's icon colour, or with a banner palette
+  // each icon its own banner colour (settings_menu.css, apply-banner-themes.sh).
+  static constexpr auto kMenuIcons = std::to_array<ui::ColorId>({
+      kColorIrisSettingsMenuIcon1, kColorIrisSettingsMenuIcon2,
+      kColorIrisSettingsMenuIcon3, kColorIrisSettingsMenuIcon4,
+      kColorIrisSettingsMenuIcon5, kColorIrisSettingsMenuIcon6,
+      kColorIrisSettingsMenuIcon7, kColorIrisSettingsMenuIcon8});
+  for (size_t i = 0; i < std::size(kMenuIcons); ++i) {
+    if (banner) {
+      mixer[kMenuIcons[i]] = {banner->menu_icons[i]};
+    } else {
+      mixer[kMenuIcons[i]] = {kColorSettingsNavMenuItemIcon};
+    }
+  }
+  // Banner accents for three parts, unless the Theme editor sets that part.
+  if (banner) {
+    auto accent = [&mixer](std::string_view name, SkColor color,
+                           std::initializer_list<ui::ColorId> ids) {
+      if (!GetCustomColor(name)) {
+        for (ui::ColorId id : ids) {
+          mixer[id] = {color};
+        }
+      }
+    };
+    accent(kToolbarIcons, banner->toolbar_icons,
+           {kColorToolbarButtonIcon, kColorToolbarButtonIconHovered,
+            kColorToolbarButtonIconPressed});
+    accent(kTabText, banner->tab_text,
+           {kColorTabForegroundActiveFrameActive,
+            kColorTabForegroundActiveFrameInactive});
+    accent(kBookmarksText, banner->bookmarks_text,
+           {kColorBookmarkBarForeground, kColorBookmarkButtonIcon});
+  }
   auto set = [&mixer](std::string_view name,
                       std::initializer_list<ui::ColorId> ids) {
     if (std::optional<SkColor> color = GetCustomColor(name)) {

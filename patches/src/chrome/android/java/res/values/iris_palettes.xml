@@ -4107,4 +4107,112 @@
         <item name="colorOutline">#ABADB7</item>
         <item name="colorOutlineVariant">#BDBEC6</item>
     </style>
+    <!-- Catppuccin Mocha Rainbow (dark) -->
+    <style name="ThemeOverlay.Iris.Palette114" parent="">
+        <item name="android:colorBackground">#1E1E2E</item>
+        <item name="colorPrimary">#89B4FA</item>
+        <item name="colorOnPrimary">#11111B</item>
+        <item name="colorPrimaryContainer">#4A5677</item>
+        <item name="colorOnPrimaryContainer">#CDD6F4</item>
+        <item name="colorSecondary">#94E2D5</item>
+        <item name="colorOnSecondary">#11111B</item>
+        <item name="colorSecondaryContainer">#313244</item>
+        <item name="colorOnSecondaryContainer">#CDD6F4</item>
+        <item name="colorTertiary">#CBA6F7</item>
+        <item name="colorOnTertiary">#11111B</item>
+        <item name="colorTertiaryContainer">#4E4466</item>
+        <item name="colorOnTertiaryContainer">#CDD6F4</item>
+        <item name="colorError">#F38BA8</item>
+        <item name="colorOnError">#11111B</item>
+        <item name="colorErrorContainer">#5A3D50</item>
+        <item name="colorOnErrorContainer">#CDD6F4</item>
+        <item name="colorSurface">#1E1E2E</item>
+        <item name="colorOnSurface">#CDD6F4</item>
+        <item name="colorSurfaceVariant">#313244</item>
+        <item name="colorOnSurfaceVariant">#A6ADC8</item>
+        <item name="colorSurfaceContainerLowest">#1E1E2E</item>
+        <item name="colorSurfaceContainerLow">#232334</item>
+        <item name="colorSurfaceContainer">#282839</item>
+        <item name="colorSurfaceContainerHigh">#2C2D3E</item>
+        <item name="colorSurfaceContainerHighest">#313244</item>
+        <item name="colorSurfaceDim">#1E1E2E</item>
+        <item name="colorSurfaceBright">#3B3C4F</item>
+        <item name="colorSurfaceInverse">#CDD6F4</item>
+        <item name="colorOnSurfaceInverse">#1E1E2E</item>
+        <item name="colorPrimaryInverse">#1E66F5</item>
+        <item name="colorOutline">#6C7086</item>
+        <item name="colorOutlineVariant">#4E5165</item>
+    </style>
+    <!-- Dracula Rainbow (dark) -->
+    <style name="ThemeOverlay.Iris.Palette115" parent="">
+        <item name="android:colorBackground">#282A36</item>
+        <item name="colorPrimary">#BD93F9</item>
+        <item name="colorOnPrimary">#282A36</item>
+        <item name="colorPrimaryContainer">#5A5178</item>
+        <item name="colorOnPrimaryContainer">#F8F8F2</item>
+        <item name="colorSecondary">#8BE9FD</item>
+        <item name="colorOnSecondary">#282A36</item>
+        <item name="colorSecondaryContainer">#343746</item>
+        <item name="colorOnSecondaryContainer">#F8F8F2</item>
+        <item name="colorTertiary">#FF79C6</item>
+        <item name="colorOnTertiary">#282A36</item>
+        <item name="colorTertiaryContainer">#64405E</item>
+        <item name="colorOnTertiaryContainer">#F8F8F2</item>
+        <item name="colorError">#FF5555</item>
+        <item name="colorOnError">#282A36</item>
+        <item name="colorErrorContainer">#64363F</item>
+        <item name="colorOnErrorContainer">#F8F8F2</item>
+        <item name="colorSurface">#282A36</item>
+        <item name="colorOnSurface">#F8F8F2</item>
+        <item name="colorSurfaceVariant">#343746</item>
+        <item name="colorOnSurfaceVariant">#BFBFBF</item>
+        <item name="colorSurfaceContainerLowest">#282A36</item>
+        <item name="colorSurfaceContainerLow">#2B2D3A</item>
+        <item name="colorSurfaceContainer">#2E303E</item>
+        <item name="colorSurfaceContainerHigh">#313442</item>
+        <item name="colorSurfaceContainerHighest">#343746</item>
+        <item name="colorSurfaceDim">#282A36</item>
+        <item name="colorSurfaceBright">#3C3F50</item>
+        <item name="colorSurfaceInverse">#F8F8F2</item>
+        <item name="colorOnSurfaceInverse">#282A36</item>
+        <item name="colorPrimaryInverse">#7B5FB0</item>
+        <item name="colorOutline">#6272A4</item>
+        <item name="colorOutlineVariant">#4B5475</item>
+    </style>
+    <!-- Tokyo Night Rainbow (dark) -->
+    <style name="ThemeOverlay.Iris.Palette116" parent="">
+        <item name="android:colorBackground">#1A1B26</item>
+        <item name="colorPrimary">#7AA2F7</item>
+        <item name="colorOnPrimary">#16161E</item>
+        <item name="colorPrimaryContainer">#3C4A70</item>
+        <item name="colorOnPrimaryContainer">#C0CAF5</item>
+        <item name="colorSecondary">#7DCFFF</item>
+        <item name="colorOnSecondary">#16161E</item>
+        <item name="colorSecondaryContainer">#24283B</item>
+        <item name="colorOnSecondaryContainer">#C0CAF5</item>
+        <item name="colorTertiary">#BB9AF7</item>
+        <item name="colorOnTertiary">#16161E</item>
+        <item name="colorTertiaryContainer">#473F61</item>
+        <item name="colorOnTertiaryContainer">#C0CAF5</item>
+        <item name="colorError">#F7768E</item>
+        <item name="colorOnError">#16161E</item>
+        <item name="colorErrorContainer">#583443</item>
+        <item name="colorOnErrorContainer">#C0CAF5</item>
+        <item name="colorSurface">#1A1B26</item>
+        <item name="colorOnSurface">#C0CAF5</item>
+        <item name="colorSurfaceVariant">#24283B</item>
+        <item name="colorOnSurfaceVariant">#787C99</item>
+        <item name="colorSurfaceContainerLowest">#1A1B26</item>
+        <item name="colorSurfaceContainerLow">#1C1E2B</item>
+        <item name="colorSurfaceContainer">#1F2230</item>
+        <item name="colorSurfaceContainerHigh">#222536</item>
+        <item name="colorSurfaceContainerHighest">#24283B</item>
+        <item name="colorSurfaceDim">#1A1B26</item>
+        <item name="colorSurfaceBright">#262B3E</item>
+        <item name="colorSurfaceInverse">#C0CAF5</item>
+        <item name="colorOnSurfaceInverse">#1A1B26</item>
+        <item name="colorPrimaryInverse">#2E7DE9</item>
+        <item name="colorOutline">#565F89</item>
+        <item name="colorOutlineVariant">#3D4462</item>
+    </style>
 </resources>
