@@ -14,6 +14,8 @@
 #    Extensions...): text on-surface, selected pill primary + on-primary, hover base-container, icons on-surface-subtle.
 #  - ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar.css: toolbar text (the "Settings" title) on-surface.
 #  - chrome/browser/resources/settings/settings_menu/settings_menu.css: menu text on-surface, separator divider.
+#  - ui/webui/resources/cr_elements/cr_shared_vars.css: subpage titles on-surface, separators divider (added to
+#    apply-theme-editor.sh's light-mode block).
 # Guarded; idempotent; fails loudly on drift.
 set -euo pipefail
 SRC="${1:-$HOME/Documents/chromium/src}"
@@ -78,5 +80,17 @@ edit("chrome/browser/resources/settings/settings_menu/settings_menu.css", [
     ("  border-bottom: 1px solid rgba(0, 0, 0, 0.08);\n",
      "  border-bottom: 1px solid var(--color-sys-divider, rgba(0, 0, 0, 0.08));\n"),
 ], "Settings menu text + separator")
+
+# Subpage titles ("Theme editor", "Cookies"...) use --cr-title-text-color, a fixed grey in light mode (jegly 2026-12-15
+# Tokyo Night screenshot: dim title on a dark page); separators were black at 6%. Anchor = apply-theme-editor.sh's
+# light-mode block (that script runs first).
+edit("ui/webui/resources/cr_elements/cr_shared_vars.css", [(
+    "  --cr-menu-background-color: var(--color-sys-base, white);\n"
+    "}\n",
+    "  --cr-menu-background-color: var(--color-sys-base, white);\n"
+    "  /* " + M + ". */\n"
+    "  --cr-title-text-color: var(--color-sys-on-surface, rgb(90, 90, 90));\n"
+    "  --cr-separator-color: var(--color-sys-divider, rgba(0, 0, 0, .06));\n"
+    "}\n")], "subpage titles + separators")
 PY
 echo "=== WebUI light-mode theme colours complete ==="
