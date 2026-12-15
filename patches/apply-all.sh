@@ -55,9 +55,10 @@ PATCHES=(
   apply-web-apis-off            # MediaRecorder, captureStream, WebCodecs codecs, WebTransport, navigator.geolocation (IrisWebRTC gate) + legacy FileSystem / <geolocation> (blink list)
   apply-web-apis-off-2          # WebGPU (navigator.gpu + GPU*), sensors, device motion/orientation, Web MIDI, Idle Detection + other leftover interfaces (IrisWebRTC gate)
   apply-rebrand-android         # Android app name/icons (needs branding/icon/generated-android/)
-  apply-doh-secure              # DoH secure mode, Quad9 default, 15-resolver picker (Google hidden)
+  apply-doh-secure              # DoH secure mode, Digitale Gesellschaft default (post-quantum), resolver picker (Google shown)
   apply-doh-more                # 7 more verified DoH providers (AdGuard x2, Control D x2, Applied Privacy, Digitale Gesellschaft, Wikimedia DNS)
   apply-doh-more-2             # 24 more DoH providers from DNSCrypt's list (each tested live 2026-10-18: DoH POST/HTTP2, TLS 1.3 AES-256, filter labels, privacy page)
+  apply-doh-pq-only            # only post-quantum DoH resolvers: non-PQ/unverified ones off, + Njalla, Tiarap, Brahma (probed 2026-12-15)
   apply-emudhra-distrust        # emSign Root CA - G1 + emSign ECC Root CA - G3 out of the root store and SPKI-blocked (eMudhra weak-key incident 2026-10-17)
   apply-p256-ca-distrust        # P-256 CA keys rejected from 2027-03-15 (upstream backport) + opt-in "now" feature; any eMudhra/emSign CA name rejected
   apply-ct-enforce              # Certificate Transparency enforced; SCT auditing (hashdance/reports to Google) always off (issue #1 items 1+2)
