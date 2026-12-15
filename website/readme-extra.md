@@ -8,12 +8,12 @@ gpg --import jegly.asc && gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
-SHA-256 of the 158.0.8127.43-1 files:
+SHA-256 of the 159.0.8154.80-1 files:
 
 ```
-2bce67bcafe8561569e9d967f46c5d34c683fbec9d49b721912b8382f3ece8fd  iris-browser-stable_158.0.8127.43-1_amd64.deb
-71603c2a8d8159a6eb78be9becd3b43807db42645d912020a0f64724fac6dbdb  iris-browser_158.0.8127.43-1_amd64.snap
-8e870a37ad3361826d20b454df61e843a6f86a2be11c649a4447ca693560c19b  iris-158.0.8127.43-1-pqc-signed.apk
+b772c94123afc608b518fe6411ec7baf6c8e4547f61831b86840d2bab8390379  iris-browser-stable_159.0.8154.80-1_amd64.deb
+3017ed8fac879239d9a6756254d92f018bbba39ad3b6ccd7b8d8a49158df1990  iris-browser_159.0.8154.80-1_amd64.snap
+822ef898d3f230183853430f2ff1748ce2ac41207c7f7c5d231524369ccb41bb  iris-159.0.8154.80-1-pqc-signed.apk
 ```
 
 The ML-DSA-87 check needs OpenSSL 3.5 or newer. `packaging/verify/iris-verify.sh <file>` runs all three and makes
