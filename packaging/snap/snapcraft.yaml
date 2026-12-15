@@ -151,6 +151,11 @@ parts:
       - -usr/share/man
       - -usr/share/lintian
       - -usr/share/menu
+      # Unused: Mesa comes from the gpu-2604 content snap (gpu extension). Ubuntu's Mesa 26.2.4 moved to LLVM 22,
+      # which the extension's cleanup doesn't know, so libgbm1 -> mesa-libgallium dragged it in (+160 MB, nothing
+      # in the snap links it; the 158 snap had neither). 2026-12-15.
+      - -usr/lib/x86_64-linux-gnu/libLLVM*
+      - -usr/lib/x86_64-linux-gnu/libz3*
 
     override-prime: |
       craftctl default
