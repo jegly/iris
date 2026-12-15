@@ -239,6 +239,7 @@
             <li class="rm"><span class="sign">−</span><span>Tracking parameters such as <code>utm_</code>, <code>fbclid</code> and <code>gclid</code> in links</span></li>
             <li class="add"><span class="sign">+</span><span>Data stored by bounce-tracking sites deleted automatically <span class="why">(Chromium default, kept)</span></span></li>
             <li class="add"><span class="sign">+</span><span>Global Privacy Control (<code>Sec-GPC</code>) sent to every site</span></li>
+            <li class="add"><span class="sign">+</span><span>Your location is never added to searches (the X-Geo header Chromium 159 turned on)</span></li>
             <li class="add"><span class="sign">+</span><span>Heavy ads unloaded automatically <span class="why">(Chromium default, kept)</span></span></li>
           </ul>
         </div>
@@ -265,7 +266,7 @@
             <li class="rm"><span class="sign">−</span><span>Search suggestions sent as you type, and mistyped addresses sent to Google for suggestions</span></li>
             <li class="rm"><span class="sign">−</span><span>Translate offers, spellcheck dictionary downloads and autofill server lookups</span></li>
             <li class="rm"><span class="sign">−</span><span>Built-in AI: Prompt, Summarizer, Writer, Rewriter, Translator and language-detection APIs, the on-device model, AI checkout scanning and the AI settings page</span></li>
-            <li class="rm"><span class="sign">−</span><span>Google Lens, AI Mode and Gemini</span></li>
+            <li class="rm"><span class="sign">−</span><span>Google Lens, AI Mode, Gemini and Indigo (AI image replacement)</span></li>
             <li class="rm"><span class="sign">−</span><span>Safe Browsing, with its surveys and file uploads for deep scanning</span></li>
             <li class="rm"><span class="sign">−</span><span>Remote new tab page, search-engine logo, popular sites and Google's favicon server</span></li>
             <li class="rm"><span class="sign">−</span><span>Cast device discovery, the Discover feed and Touch to Search</span></li>
@@ -276,6 +277,7 @@
             <li class="rm"><span class="sign">−</span><span>Login codes read from Gmail</span></li>
             <li class="add"><span class="sign">+</span><span>DuckDuckGo as the default search engine, and a new tab page that stays local</span></li>
             <li class="add"><span class="sign">+</span><span>20 search engines to choose from in every country, privacy-first, all of them reachable over TLS 1.3</span></li>
+            <li class="add"><span class="sign">+</span><span>No requests to Google when reading in reader mode, and Android never downloads Google's remote feature settings</span></li>
           </ul>
         </div>
         <div class="hunk">
@@ -296,7 +298,7 @@
             <li class="rm"><span class="sign">−</span><span>Device posture, compute pressure, storage buckets and digital credentials</span></li>
             <li class="rm"><span class="sign">−</span><span>Window-controls overlay, sub-apps, launch queue, managed configuration and protocol handlers</span></li>
             <li class="rm"><span class="sign">−</span><span>Handwriting ink, raw media-stream processing and Animation Worklet</span></li>
-            <li class="rm"><span class="sign">−</span><span>Declarative partial page updates (experimental)</span></li>
+            <li class="rm"><span class="sign">−</span><span>Barcode detection, and document patching (<code>&lt;template for&gt;</code>), which Chromium 159 turned on for every page</span></li>
             <li class="rm"><span class="sign">−</span><span>HTML-in-canvas <span class="why">(drawing page content into a canvas, experimental)</span></span></li>
             <li class="rm"><span class="sign">−</span><span>Cross-site scripts that a page inserts with <code>document.write()</code></span></li>
             <li class="rm"><span class="sign">−</span><span>The Payment Request API and its browser-side interface</span></li>
@@ -312,7 +314,7 @@
             <li class="add"><span class="sign">+</span><span>Automatic data shredding you can switch on: cookies, site data and cache cleared on a schedule</span></li>
             <li class="add"><span class="sign">+</span><span>Extension auto-updates off unless you switch them on</span></li>
             <li class="add"><span class="sign">+</span><span>The app-lock screen follows your theme</span></li>
-            <li class="add"><span class="sign">+</span><span>A shorter Settings: Safety Hub trimmed, no Translate, no Enhanced protection, a simpler autofill page</span></li>
+            <li class="add"><span class="sign">+</span><span>A shorter Settings: Safety Hub removed (unused sites still lose their permissions automatically), no Translate, no Enhanced protection, a simpler autofill page</span></li>
             <li class="add"><span class="sign">+</span><span>A shield in the toolbar with the number of ads, trackers, cookies and fingerprinting attempts blocked on the page. Its panel holds every Iris setting for the site: ads, cross-site cookies, JavaScript, WebGL, Google sign-in prompts, canvas and audio reading, browser identity and the connection details <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Toolbar buttons for JavaScript on the current site, a new identity <span class="why">(erases site data, cache and history, closes the other tabs and starts fresh)</span> and locking Iris; each can be hidden <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Forget a site: its cookies and data deleted when you close the browser <span class="plat">Ubuntu</span></span></li>
@@ -353,6 +355,7 @@
             <li class="add"><span class="sign">+</span><span>Websites can't reach your router, printer or <code>localhost</code> <span class="why">(Chromium default, kept)</span></span></li>
             <li class="add"><span class="sign">+</span><span>Cache, connections and storage partitioned per site, with no shared cache for common third-party files</span></li>
             <li class="rm"><span class="sign">−</span><span>Trust in eMudhra (emSign) root certificates <span class="why">(private keys of eight of its intermediate certificates could be computed)</span></span></li>
+            <li class="add"><span class="sign">+</span><span>Certificate authorities with P-256 keys distrusted from 15 March 2027, or now with a toggle <span class="why">(Settings → Privacy and security → Iris hardening; Google, GitHub and Cloudflare sites break today)</span></span></li>
             <li class="add"><span class="sign">+</span><span>Cookies and saved logins encrypted with a key from your desktop keyring <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Lookalike-domain (IDN homograph) warnings <span class="why">(Chromium default, kept)</span></span></li>
             <li class="add"><span class="sign">+</span><span>A switch to show web addresses as punycode, so lookalike letters can't hide <span class="why">(off by default)</span></span></li>

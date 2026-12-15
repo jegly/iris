@@ -239,6 +239,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 - Tracking parameters such as utm_, fbclid and gclid in links
 + Data stored by bounce-tracking sites deleted automatically (Chromium default, kept)
 + Global Privacy Control (Sec-GPC) sent to every site
++ Your location is never added to searches (the X-Geo header Chromium 159 turned on)
 + Heavy ads unloaded automatically (Chromium default, kept)
 ```
 
@@ -265,7 +266,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 - Search suggestions sent as you type, and mistyped addresses sent to Google for suggestions
 - Translate offers, spellcheck dictionary downloads and autofill server lookups
 - Built-in AI: Prompt, Summarizer, Writer, Rewriter, Translator and language-detection APIs, the on-device model, AI checkout scanning and the AI settings page
-- Google Lens, AI Mode and Gemini
+- Google Lens, AI Mode, Gemini and Indigo (AI image replacement)
 - Safe Browsing, with its surveys and file uploads for deep scanning
 - Remote new tab page, search-engine logo, popular sites and Google's favicon server
 - Cast device discovery, the Discover feed and Touch to Search
@@ -276,6 +277,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 - Login codes read from Gmail
 + DuckDuckGo as the default search engine, and a new tab page that stays local
 + 20 search engines to choose from in every country, privacy-first, all of them reachable over TLS 1.3
++ No requests to Google when reading in reader mode, and Android never downloads Google's remote feature settings
 ```
 
 ### Web APIs
@@ -296,7 +298,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 - Device posture, compute pressure, storage buckets and digital credentials
 - Window-controls overlay, sub-apps, launch queue, managed configuration and protocol handlers
 - Handwriting ink, raw media-stream processing and Animation Worklet
-- Declarative partial page updates (experimental)
+- Barcode detection, and document patching (<template for>), which Chromium 159 turned on for every page
 - HTML-in-canvas (drawing page content into a canvas, experimental)
 - Cross-site scripts that a page inserts with document.write()
 - The Payment Request API and its browser-side interface
@@ -312,7 +314,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Automatic data shredding you can switch on: cookies, site data and cache cleared on a schedule
 + Extension auto-updates off unless you switch them on
 + The app-lock screen follows your theme
-+ A shorter Settings: Safety Hub trimmed, no Translate, no Enhanced protection, a simpler autofill page
++ A shorter Settings: Safety Hub removed (unused sites still lose their permissions automatically), no Translate, no Enhanced protection, a simpler autofill page
 + A shield in the toolbar with the number of ads, trackers, cookies and fingerprinting attempts blocked on the page. Its panel holds every Iris setting for the site: ads, cross-site cookies, JavaScript, WebGL, Google sign-in prompts, canvas and audio reading, browser identity and the connection details [Ubuntu]
 + Toolbar buttons for JavaScript on the current site, a new identity (erases site data, cache and history, closes the other tabs and starts fresh) and locking Iris; each can be hidden [Ubuntu]
 + Forget a site: its cookies and data deleted when you close the browser [Ubuntu]
@@ -353,6 +355,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Websites can't reach your router, printer or localhost (Chromium default, kept)
 + Cache, connections and storage partitioned per site, with no shared cache for common third-party files
 - Trust in eMudhra (emSign) root certificates (private keys of eight of its intermediate certificates could be computed)
++ Certificate authorities with P-256 keys distrusted from 15 March 2027, or now with a toggle (Settings → Privacy and security → Iris hardening; Google, GitHub and Cloudflare sites break today)
 + Cookies and saved logins encrypted with a key from your desktop keyring [Ubuntu]
 + Lookalike-domain (IDN homograph) warnings (Chromium default, kept)
 + A switch to show web addresses as punycode, so lookalike letters can't hide (off by default)
