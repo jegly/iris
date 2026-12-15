@@ -2,6 +2,7 @@
 
 #include "chrome/browser/ui/webui/version/iris_protections.h"
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -28,10 +29,12 @@
 #include "components/lens/lens_features.h"
 #include "components/network_time/network_time_tracker.h"
 #include "components/omnibox/browser/aim_eligibility_service_features.h"
+#include "components/omnibox/common/omnibox_features.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/site_isolation_policy.h"
 #include "content/public/common/content_switches.h"
 #include "gpu/config/gpu_finch_features.h"
+#include "net/base/features.h"
 #include "third_party/blink/public/common/global_privacy_control/global_privacy_control_util.h"
 
 namespace iris {
@@ -112,6 +115,12 @@ std::string ProtectionsReport(Profile* profile) {
   Line(out, "Third-party cookies", block_3p, block_3p ? "blocked" : "allowed");
   const bool gpc = blink::IsGlobalPrivacyControlFeatureEnabled();
   Line(out, "Global Privacy Control", gpc, gpc ? "sent to every site" : "off");
+  const bool p256_now = base::FeatureList::IsEnabled(
+      net::features::kIrisRejectNonLeafEcdsaP256Now);
+  Line(out, "P-256 certificate authorities", p256_now,
+       p256_now ? "distrusted now" : "distrusted from 15 March 2027");
+  const bool xgeo = base::FeatureList::IsEnabled(omnibox::kPlatformAgnosticXGeo);
+  Line(out, "Location sent with searches (X-Geo)", !xgeo, xgeo ? "on" : "off");
 
   // Web platform.
   const std::string blocked_apis =
@@ -127,6 +136,14 @@ std::string ProtectionsReport(Profile* profile) {
                      " off (listed under Command Line)"}));
   const bool webgpu = base::FeatureList::IsEnabled(features::kWebGPUService);
   Line(out, "WebGPU", !webgpu, webgpu ? "on" : "off");
+  const std::vector<std::string> enabled_blink = base::SplitString(
+      cl.GetSwitchValueASCII(switches::kEnableBlinkFeatures), ",",
+      base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
+  const bool doc_patching =
+      std::find(enabled_blink.begin(), enabled_blink.end(),
+                "IrisDocumentPatching") != enabled_blink.end();
+  Line(out, "Document patching (<template for>)", !doc_patching,
+       doc_patching ? "on" : "off");
 
   // Google and AI.
   const bool bg_net = cl.HasSwitch(switches::kDisableBackgroundNetworking);
@@ -137,6 +154,8 @@ std::string ProtectionsReport(Profile* profile) {
        net_time ? "on" : "off (system clock)");
   const bool glic = base::FeatureList::IsEnabled(features::kGlic);
   Line(out, "Gemini", !glic, glic ? "on" : "off");
+  const bool indigo = base::FeatureList::IsEnabled(features::kIndigo);
+  Line(out, "Indigo (AI image replacement)", !indigo, indigo ? "on" : "off");
   const bool aim = base::FeatureList::IsEnabled(omnibox::kAimEnabled);
   Line(out, "AI Mode", !aim, aim ? "on" : "off");
   const bool lens = base::FeatureList::IsEnabled(lens::features::kLensOverlay);

@@ -31,11 +31,17 @@ def edit(p, old, new, marker, label):
 p = "chrome/browser/ui/webui/version/BUILD.gn"
 edit(p, '    "version_handler.cc",\n', '    "iris_protections.cc",  # Iris\n    "iris_protections.h",  # Iris\n'
      '    "version_handler.cc",\n', '"iris_protections.cc",  # Iris', "sources")
-edit(p, '    "//chrome/browser:browser_process_impl",\n',
-     '    "//chrome/browser:browser_process",  # Iris\n'
-     '    "//chrome/browser:browser_process_impl",\n'
-     '    "//chrome/browser/content_settings:content_settings_factory",  # Iris\n',
-     '"//chrome/browser/content_settings:content_settings_factory",  # Iris', "deps 1")
+if '    "//chrome/browser:browser_process_impl",\n' in open(p).read():  # <= 158
+    edit(p, '    "//chrome/browser:browser_process_impl",\n',
+         '    "//chrome/browser:browser_process",  # Iris\n'
+         '    "//chrome/browser:browser_process_impl",\n'
+         '    "//chrome/browser/content_settings:content_settings_factory",  # Iris\n',
+         '"//chrome/browser/content_settings:content_settings_factory",  # Iris', "deps 1")
+else:  # 159: upstream itself now depends on :browser_process (all iris_protections.cc needs)
+    edit(p, '    "//chrome/browser:browser_process",\n',
+         '    "//chrome/browser:browser_process",\n'
+         '    "//chrome/browser/content_settings:content_settings_factory",  # Iris\n',
+         '"//chrome/browser/content_settings:content_settings_factory",  # Iris', "deps 1")
 edit(p, '    "//components/embedder_support:user_agent",\n',
      '    "//components/content_settings/core/browser",  # Iris\n'
      '    "//components/content_settings/core/browser:cookie_settings",  # Iris\n'
@@ -50,6 +56,14 @@ edit(p, '    "//content/public/common",\n',
      '    "//content/public/common",\n    "//gpu/config",  # Iris\n'
      '    "//third_party/blink/public/common",  # Iris\n',
      '"//gpu/config",  # Iris', "deps 3")
+# 2026-12-12 (159): P-256 now, X-Geo, document patching, Indigo lines need these two headers' targets directly.
+edit(p, '    "//components/omnibox/browser:aim_eligibility_service_features",  # Iris\n',
+     '    "//components/omnibox/browser:aim_eligibility_service_features",  # Iris\n'
+     '    "//components/omnibox/common",  # Iris\n',
+     '"//components/omnibox/common",  # Iris', "deps 4")
+edit(p, '    "//gpu/config",  # Iris\n',
+     '    "//gpu/config",  # Iris\n    "//net",  # Iris\n',
+     '"//net",  # Iris', "deps 5")
 
 p = "chrome/browser/ui/webui/version/version_ui.cc"
 edit(p, '#include "chrome/browser/ui/webui/version/version_handler.h"\n',
