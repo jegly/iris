@@ -44,6 +44,13 @@ else:
     # M158 (Chrome Root Store v43, 2026-11-20): Google removed emSign ECC Root CA - G3 itself (entry + PEM gone).
     # G1 is still trusted upstream -> still required here. G3 may be present (<= 157) or already gone (>= 158).
     g3_gone = "86a1ecba089c4a8d" not in s
+    # M159 (2026-12-12): upstream added constraints to G1 (SCTs after 2026-11-16 not trusted, i.e. a partial
+    # distrust); it is still a trusted root, so Iris still removes the whole entry. Match the entry by its
+    # fingerprint whatever constraints it carries (nested blocks are indented; the entry ends at "}" in column 0).
+    import re
+    g1 = re.findall(r'# CN=emSign Root CA - G1, [^\n]*\n(?:#[^\n]*\n)*trust_anchors \{\n'
+                    r'  sha256_hex: "40f6af0346a99aa1cd1d555a4e9cce62c7f9634603ee406615833dc8c8d00367"\n.*?\n\}\n\n', s, re.S)
+    if len(g1) == 1: G1 = g1[0]
     for name, block in (("emSign Root CA - G1", G1), ("emSign ECC Root CA - G3", G3)):
         if name.endswith("G3") and g3_gone: continue
         if s.count(block) != 1:
