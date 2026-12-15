@@ -214,6 +214,7 @@ PATCHES=(
   apply-traffic-lights          # desktop: AV-style traffic-light window buttons (on by default), colours + switch in Appearance
   apply-glass-window            # desktop: see-through glass window (title bar, tabs, toolbar) + opacity slider in Appearance, off by default
   apply-theme-editor            # Settings > Appearance > Theme editor: colours per part of the window, saved themes, theme codes (needs glass-window, traffic-lights, web-recolor prefs)
+  apply-webui-light-theme-colours  # built-in pages' side menu + title follow the theme colours in light mode too (Settings sidebar fix, 2026-12-15)
   apply-omnibox-corner-fix      # address-bar dropdown: 2 px corner band, no toolbar-colour specks with contrasting themes
   apply-omnibox-native-popup    # address-bar dropdown: native popup instead of the WebUI page (no corner specks, no extra WebUI renderer)
   apply-security-page-iris      # Security page: no Google Advanced Protection Program; "... other Iris security settings"
