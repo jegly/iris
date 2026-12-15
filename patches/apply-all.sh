@@ -220,6 +220,7 @@ PATCHES=(
   apply-security-page-iris      # Security page: no Google Advanced Protection Program; "... other Iris security settings"
   apply-iris-hardening-security # Security page folded into Iris hardening (desktop); Safe Browsing off by default + no menu nag (needs iris-hardening-page, strict-pq-tls)
   apply-p256-toggle             # Settings toggle 'Distrust P-256 certificate authorities now' (desktop hardening page + Android); needs p256-ca-distrust, strict-pq-tls, hardening pages
+  apply-mte-toggle              # Android switch 'Strict memory tagging (MTE)', off by default: all processes, sync, fatal; needs p256-toggle
   apply-indigo-off              # Indigo (AI image replacement) kept off + its context-menu entry off
   apply-android-no-privacy-guide # Android: Privacy and security -> Privacy guide row removed (desktop: settings-cleanup)
   apply-third-party-notices     # fonts (OFL) + Catppuccin (MIT) notices in /usr/share/doc (after apply-adblock)
