@@ -180,6 +180,7 @@ PATCHES=(
   apply-site-settings-defaults2 # more Site settings default to Not allowed (storage access, local network, downloads, device APIs, ...)
   apply-webui-font              # built-in pages: IBM Plex Sans text, DotGothic16 headers (bundled fonts)
   apply-deb-rebrand             # .deb identity iris-browser (jjjegly@gmail.com, github.com/jegly/iris) + desktop/icon/profile dir names
+  apply-android-version-code    # APK versionCode: package digit = Iris re-release counter (Debian revision - 1); 159 removed android_override_version_code
   apply-adblock                 # LAST: needs adblock/dist/ruleset.pb (adblock/build-ruleset.sh); EasyList+EasyPrivacy on all sites
   apply-adblock-extra           # "Block more ads and trackers": second bundled ruleset (StevenBlack, HaGeZi, AdGuard DNS, URLhaus), setting on desktop + Android
   apply-privacy-toggles-1       # toggles: JavaScript off, service workers off, WebGL off completely, ask before every download (needs adblock-extra)
