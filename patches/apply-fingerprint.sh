@@ -43,9 +43,12 @@ if "IDS_SETTINGS_IRIS_FINGERPRINT_READS_REAL" not in open("chrome/app/settings_s
     die("strings/type missing: run apply-iris-permissions.sh first")
 
 # --- build lists
+# 159 dropped generate_java from mojom_platform; Iris's mojom is not used from Java, so either form is fine.
+_g = "  generate_java = true\n" if "mojom(\"mojom_platform\") {\n  generate_blink = true\n  generate_java = true\n" in open(
+    "third_party/blink/public/mojom/BUILD.gn").read() else ""
 edit("third_party/blink/public/mojom/BUILD.gn",
-     "mojom(\"mojom_platform\") {\n  generate_blink = true\n  generate_java = true\n  sources = [\n",
-     "mojom(\"mojom_platform\") {\n  generate_blink = true\n  generate_java = true\n  sources = [\n"
+     "mojom(\"mojom_platform\") {\n  generate_blink = true\n" + _g + "  sources = [\n",
+     "mojom(\"mojom_platform\") {\n  generate_blink = true\n" + _g + "  sources = [\n"
      "    \"iris/iris_fingerprint.mojom\",  # Iris (B4)\n",
      "iris/iris_fingerprint.mojom", "mojom source")
 edit("third_party/blink/renderer/core/html/build.gni",

@@ -85,5 +85,37 @@ edit("chrome/browser/media/cast_mirroring_service_host.cc", [
      '    (void)source_contents;\n'
      '#endif\n'),
 ], M, "remoting connector guarded")
+# 159 (desktop release link, 2026-12-14): a new remote-playback branch in MediaRouterDesktop::CreateRoute calls
+# CastRemotingConnector::Get / GrantPermissionForRemotePlayback / ResetRemotingPermission -> 3 undefined symbols
+# at `chrome` link. Same treatment: guarded by BUILDFLAG(ENABLE_MEDIA_REMOTING) (remote playback needs remoting,
+# which Iris does not build; media router is off at runtime).
+RP = "Iris (apply-b13-link-stubs.sh): remote playback needs media remoting"
+edit("chrome/browser/media/router/mojo/media_router_desktop.cc", [
+    ('    MediaRouterMojoMetrics::RecordTabMirroringMetrics(web_contents);\n'
+     '  } else if (source.IsRemotePlaybackSource() && web_contents) {\n',
+     '    MediaRouterMojoMetrics::RecordTabMirroringMetrics(web_contents);\n'
+     '#if BUILDFLAG(ENABLE_MEDIA_REMOTING)  // ' + RP + '\n'
+     '  } else if (source.IsRemotePlaybackSource() && web_contents) {\n'),
+    ('          web_contents->GetWeakPtr(), std::move(callback));\n'
+     '    }\n'
+     '  }\n'
+     '\n'
+     '  if (IsSiteInitiatedMirroringSource(source_id)) {\n',
+     '          web_contents->GetWeakPtr(), std::move(callback));\n'
+     '    }\n'
+     '#endif\n'
+     '  }\n'
+     '\n'
+     '  if (IsSiteInitiatedMirroringSource(source_id)) {\n'),
+], RP, "remote playback branch guarded (159)")
+# Every CastRemotingConnector use left in the file must sit inside an ENABLE_MEDIA_REMOTING block.
+_s = open("chrome/browser/media/router/mojo/media_router_desktop.cc").read()
+_depth = []; _bad = []
+for _n, _l in enumerate(_s.split("\n"), 1):
+    _t = _l.strip()
+    if _t.startswith("#if"): _depth.append("ENABLE_MEDIA_REMOTING" in _t)
+    elif _t.startswith("#endif") and _depth: _depth.pop()
+    elif "CastRemotingConnector" in _l and "#include" not in _l and not any(_depth): _bad.append(_n)
+if _bad: die("media_router_desktop.cc: CastRemotingConnector used outside ENABLE_MEDIA_REMOTING at lines %s" % _bad)
 PY
 echo "=== B13 link stubs complete ==="

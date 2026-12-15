@@ -131,6 +131,40 @@ def gen_class(c, indent, nested):
         out.append(gen_class(n, ind, True))
     out.append(indent + "}")
     return "\n".join(out) + "\n"
+# Iris 2026-12-12: builders must never be null. Chromium chains them without null checks
+# (Fido2ApiCall.run: TaskApiCall.builder().run(..).setMethodKey(..).build() -> NPE crash on Android Gmail + YubiKey).
+# Chainable builder methods return this; static builder() returns a new Builder; build() returns a do-nothing object,
+# so GoogleApi.doRead/doWrite hand back IrisTasks.failed() and the caller's failure path runs.
+# Limited to the classes checked by hand (2026-12-12); the same rule would touch 47 classes - widen only with a compile proof.
+IRIS_BUILDER_FIX = {"com.google.android.gms.common.api.internal.TaskApiCall",
+                    "com.google.android.gms.common.api.internal.RegistrationMethods",
+                    "com.google.mlkit.genai.prompt.ModelConfig"}
+def iris_builder_fixups(c, body):
+    if c not in IRIS_BUILDER_FIX: return body
+    pkg, nm = c.rsplit(".", 1)
+    if not re.search(r'public static class Builder\b', body): return body   # abstract or no nested Builder: leave
+    q = re.escape(src(c))
+    # builder() anywhere in the file (also a Kotlin Companion's) -> a new Builder
+    body = re.sub(r'(public (?:static )?(?:final )?(?:<.*?> )?%s\.Builder(<[^>]*>)? builder\(\)) \{ return null; \}' % q,
+                  lambda m: "%s { return new Builder%s(); }  // Iris: never null" % (m.group(1), m.group(2) or ""),
+                  body)
+    # "return this" ONLY inside the outer class's own Builder body (a nested class at any depth ends at the first
+    # line with its own indentation + "}"); only methods returning <this class>.Builder are touched.
+    for m in list(re.finditer(r'\n( +)public static class Builder\b[^\n]*\{\n', body)):
+        end = body.index("\n%s}\n" % m.group(1), m.end() - 1)
+        inner = re.sub(r'(public (?:final )?%s\.Builder(<[^>]*>)? \w+\([^)]*\)) \{ return null; \}' % q,
+                       r'\1 { return this; }', body[m.end():end])
+        body = body[:m.end()] + inner + body[end:]
+    if c == "com.google.android.gms.common.api.internal.TaskApiCall":   # abstract: a do-nothing anonymous call
+        body = body.replace("TaskApiCall<A, ResultT> build() { return null; }",
+            "TaskApiCall<A, ResultT> build() {\n      return new TaskApiCall<A, ResultT>() {  // Iris: does nothing; the"
+            " Task the stub GoogleApi returns has failed\n        @Override protected void doExecute(A p0,"
+            " com.google.android.gms.tasks.TaskCompletionSource<ResultT> p1) {}\n      };\n    }")
+    elif not re.search(r'public abstract class %s\b' % re.escape(nm), body):
+        body = re.sub(r'(public (?:final )?%s(<[^>]*>)? build\(\)) \{ return null; \}' % q,
+                      lambda m: "%s { return new %s%s(); }  // Iris" % (m.group(1), nm, m.group(2) or ""), body)
+    return body
+
 n = 0
 for c in top:
     pkg, nm = c.rsplit(".", 1)
@@ -144,6 +178,7 @@ for c in top:
         body = body.replace(a, b)
     if c == "com.google.android.gms.common.api.internal.BaseImplementation":
         body = body.replace("    public void setResult(java.lang.Object p0) {  }\n", "")  # inherited final from BasePendingResult
+    body = iris_builder_fixups(c, body)
     open(path, "w").write(HDR + "\npackage %s;\n\n" % pkg + body)
     n += 1
 print("wrote", n, "files")

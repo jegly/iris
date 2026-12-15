@@ -42,8 +42,18 @@ edit(C, '#include "chrome/browser/iris/iris_web_recolor.h"  // Iris\n',
      '#include "chrome/browser/iris/iris_web_recolor.h"  // Iris\n'
      '#include "chrome/browser/iris/iris_clickfix_guard.h"  // Iris\n',
      "iris_clickfix_guard.h", "include")
-edit(C, "    IsClipboardCopyAllowedCallback callback) {\n  glic::OnBeforeClipboardCopy(source);\n",
-     "    IsClipboardCopyAllowedCallback callback) {\n  glic::OnBeforeClipboardCopy(source);\n"
+# 159 dropped glic::OnBeforeClipboardCopy(); the function now opens by wrapping the callback for Glic (off in Iris).
+# The guard goes first either way, before any other copy handling.
+_HEAD = "    IsClipboardCopyAllowedCallback callback) {\n  glic::OnBeforeClipboardCopy(source);\n"
+if _HEAD not in open(C).read():
+    _HEAD = ("    IsClipboardCopyAllowedCallback callback) {\n  callback =\n"
+             "      glic::WrapClipboardCopyAllowedCallback(source, data, std::move(callback));\n")
+    _HEAD_NEW = "    IsClipboardCopyAllowedCallback callback) {\n"
+    _HEAD_TAIL = _HEAD[len(_HEAD_NEW):]
+else:
+    _HEAD_NEW, _HEAD_TAIL = _HEAD, ""
+edit(C, _HEAD,
+     _HEAD_NEW +
      "  // Iris: ClickFix guard (apply-clickfix-guard.sh). A command that looks like a ClickFix lure is replaced\n"
      "  // by a warning; decided on the device.\n"
      "  if (metadata.format_type == ui::ClipboardFormatType::PlainTextType()) {\n"
@@ -52,7 +62,7 @@ edit(C, "    IsClipboardCopyAllowedCallback callback) {\n  glic::OnBeforeClipboa
      "      std::move(callback).Run(metadata.format_type, data, std::move(warning));\n"
      "      return;\n"
      "    }\n"
-     "  }\n",
+     "  }\n" + _HEAD_TAIL,
      "iris::clickfix::Replacement", "hook")
 KEY = "iris.privacy.clickfix_guard"
 TITLE = "Block copied commands from websites"

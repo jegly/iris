@@ -30,25 +30,40 @@ def edit(p, old, new, marker, label):
     if s.count(old) != 1: die("%s: anchor for %s not found exactly once (drift?)" % (p, label))
     open(p, "w").write(s.replace(old, new, 1)); print("OK   %s : %s" % (p, label))
 
-# 1. the enum
-edit("components/content_settings/core/common/content_settings_types.mojom",
-     "  // Stores allowlist decisions for Suspicious Site Warnings.\n  SUSPICIOUS_SITE_WARNING_DATA,\n};\n",
-     "  // Stores allowlist decisions for Suspicious Site Warnings.\n  SUSPICIOUS_SITE_WARNING_DATA,\n\n"
+# 1. the enum: Iris types go last, after whatever upstream's last type is (157/158: SUSPICIOUS_SITE_WARNING_DATA;
+#    159: WEBAUTHN_AMBIENT_SIGNIN_DATA). Insert before the enum's closing "};".
+import re
+IRIS_TYPES = ("\n"
      "  // Iris: WebGL per site (default BLOCK). patches/apply-iris-permissions.sh\n  IRIS_WEBGL,\n\n"
      "  // Iris: Google sign-in prompt frames (One Tap / Sign in with Google) per site\n"
      "  // (default BLOCK).\n  IRIS_GOOGLE_SIGNIN,\n\n"
-     "  // Iris: per-site user agent choice (website setting, a value).\n  IRIS_USER_AGENT,\n};\n",
-     "IRIS_WEBGL,", "IRIS_* content setting types")
+     "  // Iris: per-site user agent choice (website setting, a value).\n  IRIS_USER_AGENT,\n")
+p = "components/content_settings/core/common/content_settings_types.mojom"
+s = open(p).read()
+if "IRIS_WEBGL," in s: print("SKIP already applied: %s (IRIS_* content setting types)" % p)
+else:
+    e = s.find("enum ContentSettingsType {")
+    c = s.find("\n};\n", e)
+    if e < 0 or c < 0 or s.count("enum ContentSettingsType {") != 1: die("%s: enum ContentSettingsType not found (drift?)" % p)
+    open(p, "w").write(s[:c + 1] + IRIS_TYPES + s[c + 1:]); print("OK   %s : IRIS_* content setting types" % p)
 
-# 2. histogram map (compile-time size check)
-edit("components/content_settings/core/common/content_settings_uma_constants.h",
-     "        {ContentSettingsType::SUSPICIOUS_SITE_WARNING_DATA, 147},\n",
-     "        {ContentSettingsType::SUSPICIOUS_SITE_WARNING_DATA, 147},\n"
-     "        // Iris types (not reported anywhere: Iris has no metrics).\n"
-     "        {ContentSettingsType::IRIS_WEBGL, 148},\n"
-     "        {ContentSettingsType::IRIS_GOOGLE_SIGNIN, 149},\n"
-     "        {ContentSettingsType::IRIS_USER_AGENT, 150},\n",
-     "ContentSettingsType::IRIS_WEBGL, 148", "histogram values")
+# 2. histogram map (compile-time size check): Iris values follow upstream's highest value (159: 148 is upstream's).
+p = "components/content_settings/core/common/content_settings_uma_constants.h"
+s = open(p).read()
+if "ContentSettingsType::IRIS_WEBGL, " in s: print("SKIP already applied: %s (histogram values)" % p)
+else:
+    entries = re.findall(r"        \{ContentSettingsType::(\w+), (\d+)\},\n", s)
+    if not entries: die("%s: histogram map entries not found (drift?)" % p)
+    last_name, _ = entries[-1]
+    top = max(int(v) for _, v in entries)
+    anchor = "        {ContentSettingsType::%s, %s},\n" % entries[-1]
+    if s.count(anchor) != 1: die("%s: last histogram entry not unique (drift?)" % p)
+    open(p, "w").write(s.replace(anchor, anchor +
+        "        // Iris types (not reported anywhere: Iris has no metrics).\n"
+        "        {ContentSettingsType::IRIS_WEBGL, %d},\n"
+        "        {ContentSettingsType::IRIS_GOOGLE_SIGNIN, %d},\n"
+        "        {ContentSettingsType::IRIS_USER_AGENT, %d},\n" % (top + 1, top + 2, top + 3), 1))
+    print("OK   %s : histogram values %d-%d (after %s)" % (p, top + 1, top + 3, last_name))
 
 # 3. registries
 reg = lambda t, n: ("  Register(ContentSettingsType::%s, \"%s\",\n"
@@ -130,11 +145,15 @@ edit("components/content_settings/core/common/content_settings_types.mojom",
      "  // Iris: per-site canvas/audio read mode (website setting: protected | blank |\n"
      "  // real; unset = protected).\n  IRIS_FINGERPRINT_READS,\n};\n",
      "IRIS_FINGERPRINT_READS,", "IRIS_FINGERPRINT_READS type")
-edit("components/content_settings/core/common/content_settings_uma_constants.h",
-     "        {ContentSettingsType::IRIS_USER_AGENT, 150},\n",
-     "        {ContentSettingsType::IRIS_USER_AGENT, 150},\n"
-     "        {ContentSettingsType::IRIS_FINGERPRINT_READS, 151},\n",
-     "IRIS_FINGERPRINT_READS, 151", "histogram value 151")
+p = "components/content_settings/core/common/content_settings_uma_constants.h"
+s = open(p).read()
+m = re.search(r"        \{ContentSettingsType::IRIS_USER_AGENT, (\d+)\},\n", s)
+if "ContentSettingsType::IRIS_FINGERPRINT_READS, " in s: print("SKIP already applied: %s (histogram value)" % p)
+elif not m: die("%s: IRIS_USER_AGENT histogram entry not found" % p)
+else:
+    open(p, "w").write(s.replace(m.group(0), m.group(0) +
+        "        {ContentSettingsType::IRIS_FINGERPRINT_READS, %d},\n" % (int(m.group(1)) + 1), 1))
+    print("OK   %s : histogram value %d" % (p, int(m.group(1)) + 1))
 a4 = ("  Register(ContentSettingsType::IRIS_USER_AGENT, \"iris-user-agent\",\n")
 edit("components/content_settings/core/browser/website_settings_registry.cc", a4,
      "  // Iris (B4): per-site canvas/audio read mode.\n"
@@ -301,7 +320,16 @@ edit(t, "#include \"chrome/browser/chrome_content_browser_client_navigation_thro
      "#include \"chrome/browser/chrome_content_browser_client_navigation_throttles.h\"\n"
      "#include \"chrome/browser/iris/iris_google_signin_throttle.h\"  // Iris\n",
      "iris_google_signin_throttle.h", "throttle include")
-edit(t, "  content::NavigationHandle& handle = registry.GetNavigationHandle();\n  if (handle.IsInMainFrame()) {\n"
+_tt = open(t).read()
+if "IsTopChromeWebUIProfile()) {\n    return;\n  }\n\n  if (handle.IsInMainFrame()) {\n" in _tt:
+    # 159: upstream returns early for the Top Chrome WebUI profile first; Iris's throttle goes right after that.
+    edit(t, "          ->IsTopChromeWebUIProfile()) {\n    return;\n  }\n\n  if (handle.IsInMainFrame()) {\n",
+         "          ->IsTopChromeWebUIProfile()) {\n    return;\n  }\n\n"
+         "  // Iris: Google sign-in prompt frames need the site's permission (B5).\n"
+         "  IrisGoogleSigninThrottle::MaybeCreateAndAdd(registry);\n"
+         "  if (handle.IsInMainFrame()) {\n",
+         "IrisGoogleSigninThrottle::MaybeCreateAndAdd(registry);", "throttle registration")
+else: edit(t, "  content::NavigationHandle& handle = registry.GetNavigationHandle();\n  if (handle.IsInMainFrame()) {\n"
         "    // MetricsNavigationThrottle requires",
      "  content::NavigationHandle& handle = registry.GetNavigationHandle();\n"
      "  // Iris: Google sign-in prompt frames need the site's permission (B5).\n"

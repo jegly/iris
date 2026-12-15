@@ -44,8 +44,13 @@ TC = "third_party/blink/renderer/core/html/canvas/text_metrics.cc"
 edit(TC, '#include "third_party/blink/renderer/core/html/canvas/text_metrics.h"\n',
      '#include "third_party/blink/renderer/core/html/canvas/text_metrics.h"\n' + INC,
      INC, "include")
-edit(TC, "TextMetrics::TextMetrics() : baselines_(Baselines::Create()) {}\n",
-     "TextMetrics::TextMetrics() : baselines_(Baselines::Create()) {}\n\n"
+# 159 removed the default constructor; anchor after Trace() then (same function body either way).
+_A = "TextMetrics::TextMetrics() : baselines_(Baselines::Create()) {}\n"
+if _A not in open(TC).read():
+    _A = ("void TextMetrics::Trace(Visitor* visitor) const {\n  visitor->Trace(baselines_);\n"
+          "  visitor->Trace(shaped_text_);\n  ScriptWrappable::Trace(visitor);\n}\n")
+edit(TC, _A,
+     _A + "\n"
      "// Iris (apply-font-metrics-noise.sh).\n"
      "void TextMetrics::IrisProtect(ExecutionContext* context) {\n"
      "  auto p = [context](double value) {\n"
@@ -73,7 +78,17 @@ edit(TC, "TextMetrics::TextMetrics() : baselines_(Baselines::Create()) {}\n",
      "void TextMetrics::IrisProtect(", "IrisProtect")
 
 # 2. measureText
-edit("third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc",
+# 159: measureText() = TextMetrics(*shapeText(text)); TextMetrics computes every value in its constructor
+# (InitFromShapedText) and the getters return the stored fields, so noising after construction still covers all.
+# shapeText()/GlyphRun are a separate web API behind ExtendedTextMetrics ('experimental', origin trial dead in Iris).
+BR = "third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc"
+if "  return MakeGarbageCollected<TextMetrics>(*shapeText(text));\n" in open(BR).read():
+    edit(BR, "  return MakeGarbageCollected<TextMetrics>(*shapeText(text));\n",
+         "  TextMetrics* iris_metrics = MakeGarbageCollected<TextMetrics>(*shapeText(text));\n"
+         "  iris_metrics->IrisProtect(GetTopExecutionContext());  // Iris (font metrics)\n"
+         "  return iris_metrics;\n",
+         "iris_metrics->IrisProtect(", "measureText")
+else: edit("third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc",
      "  return MakeGarbageCollected<TextMetrics>(\n"
      "      font, direction, state.GetTextBaseline(), state.GetTextAlign(), text,\n"
      "      host->GetPlainTextPainter());\n",

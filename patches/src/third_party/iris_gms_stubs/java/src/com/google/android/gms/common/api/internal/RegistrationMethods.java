@@ -9,17 +9,17 @@ public class RegistrationMethods<A extends com.google.android.gms.common.api.Api
   public final com.google.android.gms.common.api.internal.RegisterListenerMethod<A, L> register = null;
   public final com.google.android.gms.common.api.internal.UnregisterListenerMethod zaa = null;
   public final java.lang.Runnable zab = null;
-  public static <A extends com.google.android.gms.common.api.Api.AnyClient, L> com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> builder() { return null; }
+  public static <A extends com.google.android.gms.common.api.Api.AnyClient, L> com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> builder() { return new Builder<A, L>(); }  // Iris: never null
   protected RegistrationMethods() {}  // Iris
   public static class Builder<A extends com.google.android.gms.common.api.Api.AnyClient, L> {
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> register(com.google.android.gms.common.api.internal.RemoteCall<A, com.google.android.gms.tasks.TaskCompletionSource<java.lang.Void>> p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> setMethodKey(int p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> unregister(com.google.android.gms.common.api.internal.RemoteCall<A, com.google.android.gms.tasks.TaskCompletionSource<java.lang.Boolean>> p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> onConnectionSuspended(java.lang.Runnable p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> withHolder(com.google.android.gms.common.api.internal.ListenerHolder<L> p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> setFeatures(com.google.android.gms.common.Feature... p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> setAutoResolveMissingFeatures(boolean p0) { return null; }
-    public com.google.android.gms.common.api.internal.RegistrationMethods<A, L> build() { return null; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> register(com.google.android.gms.common.api.internal.RemoteCall<A, com.google.android.gms.tasks.TaskCompletionSource<java.lang.Void>> p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> setMethodKey(int p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> unregister(com.google.android.gms.common.api.internal.RemoteCall<A, com.google.android.gms.tasks.TaskCompletionSource<java.lang.Boolean>> p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> onConnectionSuspended(java.lang.Runnable p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> withHolder(com.google.android.gms.common.api.internal.ListenerHolder<L> p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> setFeatures(com.google.android.gms.common.Feature... p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods.Builder<A, L> setAutoResolveMissingFeatures(boolean p0) { return this; }
+    public com.google.android.gms.common.api.internal.RegistrationMethods<A, L> build() { return new RegistrationMethods<A, L>(); }  // Iris
     protected Builder() {}  // Iris
   }
 

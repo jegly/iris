@@ -157,14 +157,29 @@ edit(t, "      themeIdPref_: {type: Object},\n",
      "      irisTrafficMinimizePref_: {type: Object},   // Iris\n"
      "      irisTrafficMaximizePref_: {type: Object},   // Iris\n",
      "irisTrafficLightsPref_: {type: Object}", "properties")
-edit(t, "  protected accessor themeIdPref_: PrefObject<string>|undefined = undefined;\n",
-     "  protected accessor themeIdPref_: PrefObject<string>|undefined = undefined;\n"
+# 159 wraps themeIdPref_ in <if expr="not is_linux"> / <if expr="is_linux"> blocks, so anchor outside them
+# (before themePolicyColorPref_), or the Iris accessors vanish from the Linux build (159 compile proof, 2026-12-13).
+POLICY = "  private accessor themePolicyColorPref_: PrefObject<number>|undefined =\n      undefined;\n"
+edit(t, POLICY,
      "  // Iris: traffic-light window buttons (apply-traffic-lights.sh).\n"
      "  protected accessor irisTrafficLightsPref_: PrefObject<boolean>|undefined =\n      undefined;\n"
      "  protected accessor irisTrafficClosePref_: PrefObject<string>|undefined =\n      undefined;\n"
      "  protected accessor irisTrafficMinimizePref_: PrefObject<string>|undefined =\n      undefined;\n"
-     "  protected accessor irisTrafficMaximizePref_: PrefObject<string>|undefined =\n      undefined;\n",
+     "  protected accessor irisTrafficMaximizePref_: PrefObject<string>|undefined =\n      undefined;\n"
+     + POLICY,
      "protected accessor irisTrafficLightsPref_", "accessors")
+# Trees patched before 2026-12-13 have the Iris accessors (traffic lights, plus glass from apply-glass-window.sh)
+# inside the not-Linux block: move them to just before themePolicyColorPref_.
+import re
+_s = open(t).read()
+_m = re.search(r"  // Iris: (?:see-through glass window|traffic-light window buttons) \(apply-[a-z-]+\.sh\)\.\n"
+               r"(?:.*\n)*?  protected accessor irisTrafficMaximizePref_: PrefObject<string>\|undefined =\n      undefined;\n", _s)
+if not _m: die("%s: Iris accessor block not found" % t)
+if not _s[_m.end():].startswith(POLICY):
+    if _s.count(POLICY) != 1: die("%s: themePolicyColorPref_ not found exactly once (drift?)" % t)
+    _blk = _m.group(0); _s = _s[:_m.start()] + _s[_m.end():]
+    _s = _s.replace(POLICY, _blk + POLICY, 1); open(t, "w").write(_s)
+    print("OK   %s : Iris accessors moved out of the platform <if> block" % t)
 edit(t, "      'extensions.theme.id': 'themeIdPref_',\n",
      "      'extensions.theme.id': 'themeIdPref_',\n"
      "      'iris.ui.traffic_lights': 'irisTrafficLightsPref_',\n"

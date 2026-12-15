@@ -16,6 +16,7 @@
 # STATUS 2026-10-08: copy-tested only, NOT compile-proven.
 # Guarded; idempotent; fails loudly on drift.
 set -euo pipefail
+export IRIS_PATCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="${1:-$HOME/Documents/chromium/src}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SRC"
@@ -26,6 +27,10 @@ python3 - <<'PY'
 import re, sys
 def die(m): sys.stderr.write("ERROR: " + m + "\n"); sys.exit(1)
 def edit(p, old, new, marker, label):
+    if p.endswith((".html", ".html.ts")):  # 159: Lit template moved/re-wrapped (iris_lit_edit.py)
+        import os as _os; sys.path.insert(0, _os.environ["IRIS_PATCH_DIR"])
+        from iris_lit_edit import maybe_lit_edit
+        if maybe_lit_edit(p, old, new, marker, label): return
     s = open(p).read()
     if marker in s: print("SKIP already applied: %s (%s)" % (p, label)); return
     if s.count(old) != 1: die("%s: anchor for %s not found exactly once (drift?)" % (p, label))
@@ -36,12 +41,15 @@ HIDE = "iris.ui.hide_install_button"
 # 1. cut the Iris toggles from the Privacy page, generate the new page's template
 p = R + "privacy_page/privacy_page.html"
 out = R + "privacy_page/iris_hardening_page.html"
+import os as _o, sys as _s; _s.path.insert(0, _o.environ["IRIS_PATCH_DIR"]); from iris_lit_edit import lit_path  # 159
+p = lit_path(p)
 s = open(p).read()
 if "irisHardeningLinkRow" in s:
     print("SKIP already applied: %s (toggles moved)" % p)
 else:
     start = s.find("    <!-- Iris (B7): automatic data deletion, off by default (apply-shredder.sh) -->\n")
-    end = s.find("    <cr-toast id=\"deleteBrowsingDataToast\"")
+    end = s.find("<cr-toast id=\"deleteBrowsingDataToast\"")  # 159: any indent
+    end = s.rfind("\n", 0, end) + 1 if end >= 0 else -1
     if start < 0 or end < 0 or end < start: die("%s: Iris toggle block not found (run the toggle patches first)" % p)
     block = s[start:end]
     toggles = dict(re.findall(r'(    <settings-toggle-button id="(\w+)"[\s\S]*?</settings-toggle-button>\n)', block)[i][::-1]
@@ -125,9 +133,20 @@ edit(R + "lazy_load.ts", "export {SettingsCookiesPageElement} from './privacy_pa
      "export {SettingsCookiesPageElement} from './privacy_page/cookies_page.js';\n"
      "export {SettingsIrisHardeningPageElement} from './privacy_page/iris_hardening_page.js';  // Iris\n",
      "export {SettingsIrisHardeningPageElement}", "lazy-load export")
-edit(R + "BUILD.gn", "    \"privacy_page/cookies_page.ts\",\n",
-     "    \"privacy_page/cookies_page.ts\",\n    \"privacy_page/iris_hardening_page.ts\",  # Iris\n",
-     "privacy_page/iris_hardening_page.ts", "BUILD")
+# The page is Polymer (.html template), so it belongs in web_component_files, which generates
+# iris_hardening_page.html.ts. 159 moved cookies_page (the old anchor) to Lit in ts_files, which left the template
+# ungenerated (159 compile proof, 2026-12-13). Anchor on privacy_page_index.ts (web_component_files) instead.
+IRIS_GN = "    \"privacy_page/iris_hardening_page.ts\",  # Iris\n"
+IDX_GN = "    \"privacy_page/privacy_page_index.ts\",\n"
+_g = open(R + "BUILD.gn").read()
+if _g.count("    \"privacy_page/cookies_page.ts\",\n" + IRIS_GN) == 1:  # patched before 2026-12-13
+    _g = _g.replace(IRIS_GN, "", 1); open(R + "BUILD.gn", "w").write(_g)
+    print("OK   %sBUILD.gn : removed iris_hardening_page.ts from ts_files (moving it)" % R)
+edit(R + "BUILD.gn", IDX_GN, IDX_GN + IRIS_GN, "privacy_page/iris_hardening_page.ts", "BUILD")
+_g = open(R + "BUILD.gn").read()
+_w = _g[_g.index("  web_component_files = ["):_g.index("web_component_files end")]
+if _g.count(IRIS_GN) != 1 or IRIS_GN not in _w:
+    die("%sBUILD.gn: iris_hardening_page.ts not exactly once in web_component_files" % R)
 # 5. privacy page TS
 t = R + "privacy_page/privacy_page.ts"
 edit(t, "  protected onCookiesClick_() {\n",

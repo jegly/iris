@@ -17,19 +17,24 @@ fi
 # the toggle patches think their toggles were already moved (SKIP) -> later anchors are missing (2026-10-21, .47).
 # Stale = it exists but privacy_page.html has no Iris hardening row yet. Remove it so it is regenerated.
 HP="$SRC/chrome/browser/resources/settings/privacy_page/iris_hardening_page.html"
-if [ -f "$HP" ] && ! grep -q 'irisHardeningLinkRow' "$SRC/chrome/browser/resources/settings/privacy_page/privacy_page.html"; then
+# 159: privacy_page.html became the checked-in Lit file privacy_page.html.ts; look in whichever exists.
+PP="$SRC/chrome/browser/resources/settings/privacy_page/privacy_page.html"
+[ -f "$PP" ] || PP="$PP.ts"
+[ -f "$PP" ] || { echo "ERROR: privacy page template not found (drift?)" >&2; exit 1; }
+if [ -f "$HP" ] && ! grep -q 'irisHardeningLinkRow' "$PP"; then
   rm -f "$HP"; echo "OK   removed stale generated $HP (left over from the previous tree)"
 fi
 PATCHES=(
   apply-feature-defaults        # StrictOriginIsolation, OriginKeyedProcesses, PA advanced checks
   apply-degoogle-prefs          # <a ping>, nav-error phone-home, sign-in off, AcceptCH off, ReduceAcceptLanguage
-  apply-blink-features          # DocumentPatching off
+  apply-blink-features          # <template for> document patching off (159: IrisDocumentPatching gate)
   apply-rebrand                 # Iris / jegly strings + icons (needs branding/icon/generated/)
   apply-degoogle-group3         # search-suggest, media-router, payments, sensors, bg-sync, 3p cookies
   apply-tls-hardening           # min TLS 1.3 + ECH guard
   apply-remove-ai-page          # settings AI page gone
   apply-glic-off                # Gemini (Glic) kill switch off on all platforms (Android showed "Ask Gemini")
   apply-ai-off                  # No AI: AI Mode, AICore/Gemini Nano, Read Aloud, Google Lens
+  apply-xgeo-off                # Never send the X-Geo location header to the search engine (159 turned it on)
   apply-gmail-otp-off           # Gmail one-time-code fetching + its token notification off (need Google sign-in; M157 audit safeguard)
   apply-no-google-startup       # No Google at startup: ListAccounts, network time; component updater = CRLSet + PKI only
   apply-updater-pings-off       # component updater: no install/update event pings to Google (update checks kept; issue #1 item 3)
@@ -54,6 +59,7 @@ PATCHES=(
   apply-doh-more                # 7 more verified DoH providers (AdGuard x2, Control D x2, Applied Privacy, Digitale Gesellschaft, Wikimedia DNS)
   apply-doh-more-2             # 24 more DoH providers from DNSCrypt's list (each tested live 2026-10-18: DoH POST/HTTP2, TLS 1.3 AES-256, filter labels, privacy page)
   apply-emudhra-distrust        # emSign Root CA - G1 + emSign ECC Root CA - G3 out of the root store and SPKI-blocked (eMudhra weak-key incident 2026-10-17)
+  apply-p256-ca-distrust        # P-256 CA keys rejected from 2027-03-15 (upstream backport) + opt-in "now" feature; any eMudhra/emSign CA name rejected
   apply-ct-enforce              # Certificate Transparency enforced; SCT auditing (hashdance/reports to Google) always off (issue #1 items 1+2)
   apply-privacy-batch1          # window.name, FedCM, compression dicts, preloading, text fragments, SXG, translate, autofill server, feed
   apply-pervasive-cache-off     # no shared single-keyed cache for Google's list of 'pervasive' third-party files + dictionaries (jegly 2026-11-20)
@@ -80,6 +86,7 @@ PATCHES=(
   apply-android-manifest-harden2 # Android: no Gemini trigger/NFC tag filter, WebAPK+TWA unexported, no debug filter, browser provider unexported, 4 leftover permissions
   apply-android-no-camera-mic   # Android: no CAMERA / RECORD_AUDIO (+ their foreground-service types); OS-enforced like location
   apply-android-webauthn-credman # Android: passkeys + security keys via Credential Manager, no Play services
+  apply-android-webauthn-no-gms-fallback # Android: no Play services FIDO2 fallback (Gmail + YubiKey crash fix)
   apply-android-screenshot-protection # Android: FLAG_SECURE (default on) + switch
   apply-android-iris-privacy-settings # Android: 'Iris' section in Privacy (screenshots, auto-delete, WebGL, sign-in)
   apply-android-themes          # Android: Iris palettes (Catppuccin Mocha + dark default), Appearance > Colours
@@ -198,6 +205,9 @@ PATCHES=(
   apply-toolbar-labels          # desktop: optional tiny names under the toolbar icons, switch in Customize toolbar -> Iris (needs customize-toolbar)
   apply-pageinfo-move-to-shield # desktop Page Info: Iris rows (ads, WebGL, sign-in, identity, forget, TLS details) now live in the shield panel; Android unchanged
   apply-settings-cleanup        # desktop: no Safety Hub / Safety check, no Privacy Guide promo, no Web Store tile on the new tab page
+  apply-safety-hub-off          # no Safety Hub left: app-menu alerts, Android new-tab card + job, revocation notification, CWS extension check
+  apply-reader-mode-no-google-fonts # reader mode: no fonts.googleapis.com/gstatic requests (system fonts, plain-glyph icons, CSP)
+  apply-android-no-variations-seed  # Android: never fetch Google's variations seed (first-run + fetcher hard-off)
   apply-iris-runner             # offline game: RUNNER (3D, jegly) replaces the dino when WebGL 2 works; retro touch pad; error page exempt from the WebGL block (needs iris-permissions)
   apply-jpegxl-on               # JPEG XL images explicitly on (decoder + feature already default; added to compiled-in --enable-features)
   apply-webgl-wording           # clarify "Allow WebGL" vs "Turn WebGL off completely" (Android + desktop)
@@ -208,6 +218,8 @@ PATCHES=(
   apply-omnibox-native-popup    # address-bar dropdown: native popup instead of the WebUI page (no corner specks, no extra WebUI renderer)
   apply-security-page-iris      # Security page: no Google Advanced Protection Program; "... other Iris security settings"
   apply-iris-hardening-security # Security page folded into Iris hardening (desktop); Safe Browsing off by default + no menu nag (needs iris-hardening-page, strict-pq-tls)
+  apply-p256-toggle             # Settings toggle 'Distrust P-256 certificate authorities now' (desktop hardening page + Android); needs p256-ca-distrust, strict-pq-tls, hardening pages
+  apply-indigo-off              # Indigo (AI image replacement) kept off + its context-menu entry off
   apply-android-no-privacy-guide # Android: Privacy and security -> Privacy guide row removed (desktop: settings-cleanup)
   apply-third-party-notices     # fonts (OFL) + Catppuccin (MIT) notices in /usr/share/doc (after apply-adblock)
   apply-deb-no-google-repo      # .deb: no Google apt repo/key/cron; postinst removes what -1/-2 installed (after notices: same build.py)

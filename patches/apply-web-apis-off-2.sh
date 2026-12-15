@@ -77,6 +77,25 @@ FILES += [R + f for f in (
     "modules/managed_device/navigator_managed_data.idl", "modules/managed_device/navigator_managed.idl",
     "core/timing/profiler.idl", "core/input/input_device_capabilities.idl", "core/frame/navigator_ua_data.idl")]
 total_g = total_a = 0
+# Deleted upstream: allowed to be missing ONLY while no IDL in the tree defines the interface again.
+GONE = {
+    # 159.0.8154.80: Protected Audience (FLEDGE) removed from Blink (no modules/ad_auction, no json5 features).
+    R + "modules/ad_auction/protected_audience.idl": "ProtectedAudience",
+}
+import re as _re
+def idl_defines(name):
+    pat = _re.compile(r"\b(partial\s+)?interface\s+(mixin\s+)?%s\b" % _re.escape(name))
+    for root, _, files in os.walk("third_party/blink"):
+        for fn in files:
+            if fn.endswith(".idl") and pat.search(open(os.path.join(root, fn), errors="replace").read()):
+                return os.path.join(root, fn)
+    return None
+for f in list(FILES):
+    if not os.path.exists(f) and f in GONE:
+        where = idl_defines(GONE[f])
+        if where: die("%s missing but interface %s is defined in %s (moved? re-gate it)" % (f, GONE[f], where))
+        print("SKIP %s : removed upstream (interface %s no longer exists)" % (f, GONE[f]))
+        FILES.remove(f)
 for f in FILES:
     if not os.path.exists(f): die(f + " missing (drift?)")
     g, a = gate_file(f)

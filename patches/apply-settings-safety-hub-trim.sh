@@ -14,6 +14,7 @@
 # STATUS 2026-10-04: copy-tested only, NOT compile-proven (settings WebUI build: tsc + lit template).
 # Guarded; idempotent; fails loudly on drift.
 set -euo pipefail
+export IRIS_PATCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="${1:-$HOME/Documents/chromium/src}"
 cd "$SRC"
 python3 - <<'PY'
@@ -48,11 +49,18 @@ edu = ('    <settings-safety-hub-module\n'
        '        header-icon="settings20:lightbulb-2"\n'
        '        .sites="${this.userEducationItemList_}">\n'
        '    </settings-safety-hub-module>\n')
+# 159 re-wrapped the markup: same attributes, different line breaks -> whitespace-tolerant, still exactly once.
+import os as _o, re as _re; sys.path.insert(0, _o.environ["IRIS_PATCH_DIR"]); from iris_lit_edit import ws_regex
+spans = []
 for blk, what in ((card, "passwords card"), (edu, "user education module")):
-    if s.count(blk) != 1: die("%s: %s not found exactly once (drift?)" % (p, what))
-s = s.replace(card, "    <!-- Iris: no passwords card (saving is off by design; the card claimed an organisation"
-              " turned it off) -->\n", 1)
-s = s.replace(edu, "    <!-- Iris: no 'Learn how ... keeps you safe' box (links to Google's Chrome pages) -->\n", 1)
+    hits = list(_re.finditer(ws_regex(blk), s))
+    if len(hits) != 1: die("%s: %s not found exactly once (drift?)" % (p, what))
+    spans.append(hits[0].span())
+repl = ["    <!-- Iris: no passwords card (saving is off by design; the card claimed an organisation"
+        " turned it off) -->\n",
+        "    <!-- Iris: no 'Learn how ... keeps you safe' box (links to Google's Chrome pages) -->\n"]
+for (a, b), r in sorted(zip(spans, repl), reverse=True):
+    s = s[:a] + r + s[b:]
 open(p, "w").write(s)
 print("OK   %s : passwords card + 'keeps you safe' box removed" % p)
 PY

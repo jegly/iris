@@ -19,6 +19,7 @@
 # WebUI, chrome_java).
 # Guarded; idempotent; fails loudly on drift.
 set -euo pipefail
+export IRIS_PATCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="${1:-$HOME/Documents/chromium/src}"
 cd "$SRC"
 python3 - <<'PY'
@@ -29,6 +30,10 @@ def moved(toggle_id):  # moved to the Iris hardening page by apply-iris-hardenin
     return os.path.exists(IRIS_HARDENING) and toggle_id in open(IRIS_HARDENING).read()
 def die(m): sys.stderr.write("ERROR: " + m + "\n"); sys.exit(1)
 def edit(p, old, new, marker, label):
+    if p.endswith((".html", ".html.ts")):  # 159: Lit template moved/re-wrapped (iris_lit_edit.py)
+        import os as _os; sys.path.insert(0, _os.environ["IRIS_PATCH_DIR"])
+        from iris_lit_edit import maybe_lit_edit
+        if maybe_lit_edit(p, old, new, marker, label): return
     s = open(p).read()
     if marker in s: print("SKIP already applied: %s (%s)" % (p, label)); return
     if s.count(old) != 1: die("%s: anchor for %s not found exactly once (drift?)" % (p, label))
@@ -101,6 +106,8 @@ def tog(i, key, k, extra=""):
             "    </settings-toggle-button>\n") % (i, key, extra, T[k][0], T[k][1])
 A = ("    <settings-toggle-button id=\"irisAdblockExtraToggle\" class=\"hr\"\n")
 p = "chrome/browser/resources/settings/privacy_page/privacy_page.html"
+import os as _o, sys as _s; _s.path.insert(0, _o.environ["IRIS_PATCH_DIR"]); from iris_lit_edit import lit_path  # 159
+p = lit_path(p)
 s = open(p).read()
 if "irisJavascriptOffToggle" in s or moved("irisJavascriptOffToggle"):
     print("SKIP already applied: %s (toggles)" % p)

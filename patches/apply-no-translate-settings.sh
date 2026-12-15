@@ -23,7 +23,9 @@ def edit(p, old, new, marker, label, count=1):
     open(p, "w").write(s.replace(old, new)); print("OK   %s : %s" % (p, label))
 
 L = "chrome/browser/resources/settings/languages_page/"
+_ONE = '  <settings-translate-page slot="view" id="translate"></settings-translate-page>\n'  # 159: one line
 edit(L + "languages_page_index.html.ts",
+     _ONE if _ONE in open(L + "languages_page_index.html.ts").read() else
      '  <settings-translate-page slot="view" id="translate">\n'
      '  </settings-translate-page>\n',
      '  <!-- Iris: no Google Translate card (apply-no-translate-settings.sh) -->\n',

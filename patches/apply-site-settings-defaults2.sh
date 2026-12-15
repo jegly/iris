@@ -34,6 +34,9 @@ done = changed = 0
 for t in TYPES:
     pat = re.compile(r'(Register\(\s*ContentSettingsType::%s,\s*"[^"]+",\s*)CONTENT_SETTING_(\w+)' % t)
     ms = pat.findall(s)
+    if len(ms) == 0 and ("  %s,\n" % t) not in open(
+            "components/content_settings/core/common/content_settings_types.mojom").read():
+        print("SKIP %s : %s removed upstream (no such content setting type any more)" % (p, t)); continue
     if len(ms) != 1: die("%s: %s registration not found exactly once (drift?)" % (p, t))
     i = pat.search(s).start(); j = s.find(");", i)
     blk = s[i:j]

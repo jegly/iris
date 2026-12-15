@@ -10,16 +10,20 @@ public abstract class TaskApiCall<A extends com.google.android.gms.common.api.Ap
   protected TaskApiCall(com.google.android.gms.common.Feature[] p0, boolean p1, int p2) { }
   protected abstract void doExecute(A p0, com.google.android.gms.tasks.TaskCompletionSource<ResultT> p1) throws android.os.RemoteException;
   public boolean shouldAutoResolveMissingFeatures() { return false; }
-  public static <A extends com.google.android.gms.common.api.Api.AnyClient, ResultT> com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> builder() { return null; }
+  public static <A extends com.google.android.gms.common.api.Api.AnyClient, ResultT> com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> builder() { return new Builder<A, ResultT>(); }  // Iris: never null
   public final com.google.android.gms.common.Feature[] zaa() { return null; }
   public final int zab() { return 0; }
   public static class Builder<A extends com.google.android.gms.common.api.Api.AnyClient, ResultT> {
-    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> execute(com.google.android.gms.common.util.BiConsumer<A, com.google.android.gms.tasks.TaskCompletionSource<ResultT>> p0) { return null; }
-    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> run(com.google.android.gms.common.api.internal.RemoteCall<A, com.google.android.gms.tasks.TaskCompletionSource<ResultT>> p0) { return null; }
-    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> setFeatures(com.google.android.gms.common.Feature... p0) { return null; }
-    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> setAutoResolveMissingFeatures(boolean p0) { return null; }
-    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> setMethodKey(int p0) { return null; }
-    public com.google.android.gms.common.api.internal.TaskApiCall<A, ResultT> build() { return null; }
+    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> execute(com.google.android.gms.common.util.BiConsumer<A, com.google.android.gms.tasks.TaskCompletionSource<ResultT>> p0) { return this; }
+    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> run(com.google.android.gms.common.api.internal.RemoteCall<A, com.google.android.gms.tasks.TaskCompletionSource<ResultT>> p0) { return this; }
+    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> setFeatures(com.google.android.gms.common.Feature... p0) { return this; }
+    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> setAutoResolveMissingFeatures(boolean p0) { return this; }
+    public com.google.android.gms.common.api.internal.TaskApiCall.Builder<A, ResultT> setMethodKey(int p0) { return this; }
+    public com.google.android.gms.common.api.internal.TaskApiCall<A, ResultT> build() {
+      return new TaskApiCall<A, ResultT>() {  // Iris: does nothing; the Task the stub GoogleApi returns has failed
+        @Override protected void doExecute(A p0, com.google.android.gms.tasks.TaskCompletionSource<ResultT> p1) {}
+      };
+    }
     protected Builder() {}  // Iris
   }
 

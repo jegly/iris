@@ -49,6 +49,7 @@ VERIFIED = {
     ("apply-glass-window", "// bar flickers."): "frame code replaced by the newer glass version",
     ("apply-glass-window", "return height + 40;"): "frame code replaced by the newer glass version",
     ("apply-extension-update-toggle", "<!-- Iris: extension update toggle"): "comment reworded by -strings.sh",
+    ("apply-iris-hardening-page", '{"Network", "iris_quic_off", "iris_strict_pq_tls"}'): "Android Network group extended with iris_p256_distrust_now by apply-p256-toggle (2026-12-12)",
     ("apply-iris-permissions", "IrisWebGLAllowed(web_contents, web_contents->GetLastCommittedURL());"):
         "wrapped by apply-iris-runner.sh (error page exemption)",
 }

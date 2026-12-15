@@ -21,6 +21,11 @@ def edit(p, old, new, marker, label):
 
 p = "build/config/android/config.gni"
 M = "    # Iris: target SDK 37 (apply-android-target-sdk-37.sh)\n"
+import re
+m = re.search(r'  if \(!defined\(default_target_sdk_version\)\) \{\n    default_target_sdk_version = "(\d+)"\n  \}\n',
+              open(p).read())
+if m and int(m.group(1)) >= 37:  # 159: upstream targets 37 itself
+    print("SKIP %s : upstream already targets SDK %s (>= 37)" % (p, m.group(1))); sys.exit(0)
 edit(p, "  if (!defined(default_target_sdk_version)) {\n    default_target_sdk_version = \"36\"\n  }\n",
      "  if (!defined(default_target_sdk_version)) {\n" + M + "    default_target_sdk_version = \"37\"\n  }\n",
      M, "default_target_sdk_version 37")

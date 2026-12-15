@@ -76,7 +76,20 @@ edit("chrome/browser/resources/settings/appearance_page/appearance_page.html.ts"
      "irisGlassToggle", "Appearance toggle")
 
 # 4. live refresh
-edit("chrome/browser/themes/theme_service.cc",
+GLASS_OBS = ("  // Iris (B9 glass): open built-in pages re-fetch colors.css.\n"
+             "  pref_change_registrar_.Add(\n"
+             "      \"iris.glass.enabled\",\n"
+             "      base::BindRepeating(&ThemeService::NotifyThemeChanged,\n"
+             "                          base::Unretained(this)));\n")
+_ts = open("chrome/browser/themes/theme_service.cc").read()
+if "if (!base::FeatureList::IsEnabled(kCacheThemePrefs)) {\n    pref_change_registrar_.Init(" in _ts:
+    # 159: the registrar is set up in one of two branches (kCacheThemePrefs). Iris's observers go after both, at
+    # the end of Init(), so they exist whichever branch ran.
+    edit("chrome/browser/themes/theme_service.cc",
+         "  }\n}\n\nvoid ThemeService::Shutdown() {\n",
+         "  }\n" + GLASS_OBS + "}\n\nvoid ThemeService::Shutdown() {\n",
+         "Iris (B9 glass)", "refresh on toggle")
+else: edit("chrome/browser/themes/theme_service.cc",
      "  pref_change_registrar_.Add(\n"
      "      prefs::kUserColor, base::BindRepeating(&ThemeService::NotifyThemeChanged,\n"
      "                                             base::Unretained(this)));\n",

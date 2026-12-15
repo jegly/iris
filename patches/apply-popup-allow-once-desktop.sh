@@ -20,11 +20,12 @@ def edit(p, old, new, marker, label):
     if s.count(old) != 1: die("%s: anchor for %s not found exactly once (drift?)" % (p, label))
     open(p, "w").write(s.replace(old, new, 1)); print("OK   %s : %s" % (p, label))
 P = "chrome/browser/ui/content_settings/content_setting_bubble_model.cc"
-edit(P, "  // ContentSettingBubbleModel:\n  void CommitChanges() override;\n\n"
-        "  // PopupBlockerTabHelper::Observer:\n",
+# 159 renamed the next section's comment (PopupBlockerTabHelper::Observer -> UrlListManager::Observer).
+_OBS = ("  // UrlListManager::Observer:\n" if "  void CommitChanges() override;\n\n  // UrlListManager::Observer:\n"
+        in open(P).read() else "  // PopupBlockerTabHelper::Observer:\n")
+edit(P, "  // ContentSettingBubbleModel:\n  void CommitChanges() override;\n\n" + _OBS,
      "  // ContentSettingBubbleModel:\n  void CommitChanges() override;\n"
-     "  void OnCustomLinkClicked() override;  // Iris: apply-popup-allow-once-desktop.sh\n\n"
-     "  // PopupBlockerTabHelper::Observer:\n",
+     "  void OnCustomLinkClicked() override;  // Iris: apply-popup-allow-once-desktop.sh\n\n" + _OBS,
      "OnCustomLinkClicked() override;  // Iris: apply-popup-allow-once-desktop.sh", "declaration")
 edit(P, "  set_title(l10n_util::GetStringUTF16(IDS_BLOCKED_POPUPS_TITLE));\n\n  // Build blocked popup list.\n",
      "  set_title(l10n_util::GetStringUTF16(IDS_BLOCKED_POPUPS_TITLE));\n\n"

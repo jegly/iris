@@ -44,12 +44,17 @@
 #   safe_browsing_result.o, chrome_java (PrivacySettings.java).
 # Guarded; idempotent; fails loudly on drift.
 set -euo pipefail
+export IRIS_PATCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="${1:-$HOME/Documents/chromium/src}"
 cd "$SRC"
 python3 - <<'PY'
 import re, sys
 def die(m): sys.stderr.write("ERROR: " + m + "\n"); sys.exit(1)
 def edit(p, old, new, marker, label):
+    if p.endswith((".html", ".html.ts")):  # 159: Lit template moved/re-wrapped (iris_lit_edit.py)
+        import os as _os; sys.path.insert(0, _os.environ["IRIS_PATCH_DIR"])
+        from iris_lit_edit import maybe_lit_edit
+        if maybe_lit_edit(p, old, new, marker, label): return
     s = open(p).read()
     if marker in s: print("SKIP already applied: %s (%s)" % (p, label)); return
     if s.count(old) != 1: die("%s: anchor for %s not found exactly once (drift?)" % (p, label))
@@ -74,7 +79,8 @@ s = open(p).read()
 if "<h2>Security</h2>" in s:
     print("SKIP already applied: %s (Security group)" % p)
 else:
-    sec = open(SEC).read()
+    import os as _o, sys as _s; _s.path.insert(0, _o.environ["IRIS_PATCH_DIR"]); from iris_lit_edit import lit_path  # 159
+    sec = open(lit_path(SEC)).read()
     m = re.findall(r"    <!-- Iris: strict post-quantum[^\n]*\n"
                    r"    <settings-toggle-button id=\"irisStrictPqTls\"[\s\S]*?</settings-toggle-button>\n", sec)
     if len(m) != 1: die("%s: strict post-quantum toggle not found exactly once (run apply-strict-pq-tls first)" % SEC)

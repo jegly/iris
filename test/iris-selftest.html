@@ -102,11 +102,12 @@ var apis = [
   ["Window Controls Overlay", "navigator.windowControlsOverlay"], ["Handwriting ink", "navigator.ink"],
   ["MediaStreamTrackProcessor", "window.MediaStreamTrackProcessor"], ["MediaStreamTrackGenerator", "window.MediaStreamTrackGenerator"],
   ["Network Information", "navigator.connection"],
-  ["Battery Status", "navigator.getBattery"], ["Gamepad", "navigator.getGamepads"], ["speechSynthesis", "window.speechSynthesis"],
+  ["Battery Status", "navigator.getBattery"], ["Gamepad", "navigator.getGamepads"], ["Barcode detection", "window.BarcodeDetector"], ["speechSynthesis", "window.speechSynthesis"],
   ["fetchLater", "window.fetchLater"], ["sendBeacon", "navigator.sendBeacon"], ["navigator.userAgentData", "navigator.userAgentData"],
   ["WebRTC (RTCPeerConnection)", "window.RTCPeerConnection"], ["WebRTC (webkitRTCPeerConnection)", "window.webkitRTCPeerConnection"],
   ["FedCM (IdentityCredential)", "window.IdentityCredential"],
   ["Text fragments", "document.fragmentDirective"],
+  ["Document patching (template.htmlFor)", "('htmlFor' in HTMLTemplateElement.prototype) || undefined"],
   ["WebGL (off by default)", "document.createElement('canvas').getContext('webgl') || document.createElement('canvas').getContext('webgl2')", true],
 ];
 apis.forEach(function (a) {
@@ -114,6 +115,23 @@ apis.forEach(function (a) {
   var cls = present ? (a[2] ? "plan" : "fail") : "pass";
   row("t-api", [a[0], "<code>" + a[1].replace(/</g, "&lt;") + "</code>"], cls, present ? (a[2] ? "present (planned)" : "PRESENT") : "absent");
 });
+
+// Iris 159+: <template for> must NOT patch earlier content (IrisDocumentPatching off; apply-blink-features.sh).
+(function () {
+  var f = document.createElement("iframe");
+  f.style.display = "none";
+  f.srcdoc = '<div id="d"><?start name="iris">old<?end name="iris"></div><template for="iris">new</template>';
+  f.onload = function () {
+    var label = "Document patching (&lt;template for&gt; behaviour)";
+    var code = "<code>&lt;template for=\"iris\"&gt;</code>";
+    try {
+      var t = f.contentDocument.getElementById("d").textContent;
+      row("t-api", [label, code], t.indexOf("new") < 0 ? "pass" : "fail", t.indexOf("new") < 0 ? "not patched" : "PATCHED");
+    } catch (e) { row("t-api", [label, code], "info", "n/a (" + (e && e.name) + ")"); }
+    f.remove();
+  };
+  document.body.appendChild(f);
+})();
 
 var perms = ["camera", "microphone", "geolocation", "notifications", "clipboard-read", "midi", "idle-detection",
              "accelerometer", "gyroscope", "magnetometer", "ambient-light-sensor", "background-sync"];

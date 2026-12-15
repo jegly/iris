@@ -53,7 +53,12 @@ edit("chrome/installer/linux/BUILD.gn",
      '    package = "google-chrome"\n  } else {\n    package = "chromium-browser"\n  }',
      '    package = "google-chrome"\n  } else {\n    package = "iris-browser"  # Iris: must equal PACKAGE in chromium-browser.info\n  }')
 
-edit("chrome/common/channel_info_posix.cc",
+# 159: GetDesktopName() moved to base/version_info/nix/version_extra_utils.cc (channel_info_posix.cc forwards to it).
+_DN = "chrome/common/channel_info_posix.cc"
+if '  return "chromium-browser.desktop";\n#endif' not in open(_DN).read() and \
+        '  return "iris-browser.desktop";' not in open(_DN).read():
+    _DN = "base/version_info/nix/version_extra_utils.cc"
+edit(_DN,
      '  return "chromium-browser.desktop";\n#endif',
      '  return "iris-browser.desktop";  // Iris: matches the .deb PACKAGE\n#endif')
 edit("chrome/browser/shell_integration_linux.cc",

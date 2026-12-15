@@ -11,7 +11,7 @@ public class ModelConfig {
   public final int getPreference() { return 0; }
   public boolean equals(java.lang.Object p0) { return false; }
   public int hashCode() { return 0; }
-  public static final com.google.mlkit.genai.prompt.ModelConfig.Builder builder() { return null; }
+  public static final com.google.mlkit.genai.prompt.ModelConfig.Builder builder() { return new Builder(); }  // Iris: never null
   public static final com.google.mlkit.genai.prompt.ModelConfig getDEFAULT() { return null; }
   public ModelConfig(int p0, int p1, kotlin.jvm.internal.DefaultConstructorMarker p2) { }
   public static final com.google.mlkit.genai.prompt.ModelConfig zza() { return null; }
@@ -22,11 +22,11 @@ public class ModelConfig {
     public final void setReleaseStage(int p0) {  }
     public final int getPreference() { return 0; }
     public final void setPreference(int p0) {  }
-    public final com.google.mlkit.genai.prompt.ModelConfig build() { return null; }
+    public final com.google.mlkit.genai.prompt.ModelConfig build() { return new ModelConfig(); }  // Iris
   }
 
   public static class Companion {
-    public final com.google.mlkit.genai.prompt.ModelConfig.Builder builder() { return null; }
+    public final com.google.mlkit.genai.prompt.ModelConfig.Builder builder() { return new Builder(); }  // Iris: never null
     public final com.google.mlkit.genai.prompt.ModelConfig getDEFAULT() { return null; }
     public Companion(kotlin.jvm.internal.DefaultConstructorMarker p0) { }
     protected Companion() {}  // Iris

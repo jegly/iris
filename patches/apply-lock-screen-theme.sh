@@ -33,6 +33,13 @@ init_anchor = ("void ThemeService::Init() {\n"
                "  theme_helper_->DCheckCalledOnValidSequence();\n"
                "\n"
                "  InitFromPrefs();\n")
+call_anchor = init_anchor
+if s.count(init_anchor) != 1:
+    # 159: Init() first sets up cached prefs (kCacheThemePrefs) and calls InitFromPrefs() later; the helper goes
+    # before Init(), the call right after that InitFromPrefs().
+    init_anchor = "void ThemeService::Init() {\n"
+    call_anchor = "  InitFromPrefs();\n\n  // ThemeObserver should be constructed before calling\n"
+    if s.count(call_anchor) != 1: die("%s: InitFromPrefs() call in Init not found exactly once (drift?)" % p)
 notify_anchor = ("void ThemeService::NotifyThemeChanged() {\n"
                  "  if (!ready_ || should_suppress_theme_updates_) {\n"
                  "    return;\n"
@@ -65,7 +72,11 @@ helper = ("namespace {\n\n"
           "      static_cast<int>(theme_service.GetBrowserColorScheme()));\n"
           "}\n\n"
           "}  // namespace\n\n")
-s = s.replace(init_anchor, helper + init_anchor + "  IrisSaveLockScreenLook(*this);  // Iris\n", 1)
+if call_anchor == init_anchor:
+    s = s.replace(init_anchor, helper + init_anchor + "  IrisSaveLockScreenLook(*this);  // Iris\n", 1)
+else:
+    s = s.replace(init_anchor, helper + init_anchor, 1)
+    s = s.replace(call_anchor, "  InitFromPrefs();\n  IrisSaveLockScreenLook(*this);  // Iris\n" + call_anchor[len("  InitFromPrefs();\n"):], 1)
 s = s.replace(notify_anchor, notify_anchor + "\n  IrisSaveLockScreenLook(*this);  // Iris: lock-screen look\n", 1)
 open(p, "w").write(s)
 print("OK   %s : theme look saved to Local State (start + every change)" % p)

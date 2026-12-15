@@ -58,8 +58,17 @@ edit(p, "    private static final int MIN_GOOGLE_PLAY_SERVICES_APK_VERSION = 126
      "    private static final int MIN_GOOGLE_PLAY_SERVICES_APK_VERSION = 12600000;\n"
      "    private static final boolean IRIS_NO_CAST = true; // Iris\n",
      "IRIS_NO_CAST = true", "IRIS_NO_CAST constant")
-edit(p, "                public void addProviders(MediaRouteManager manager) {\n",
-     "                public void addProviders(MediaRouteManager manager) {\n" + M, M, "no Cast providers")
+if "                public void addProviders(MediaRouteManager manager) {\n" in open(p).read():  # <= 158
+    edit(p, "                public void addProviders(MediaRouteManager manager) {\n",
+         "                public void addProviders(MediaRouteManager manager) {\n" + M, M, "no Cast providers")
+else:
+    # 159: no provider factory; create() asks GoogleApiAvailability directly (and on failure posts a Play
+    # services error notification) before adding the Cast providers. Return before ANY Play services call.
+    M159 = "        if (IRIS_NO_CAST) return router; // Iris: Cast needs Google Play services\n"
+    edit(p, "        BrowserMediaRouter router = new BrowserMediaRouter(nativeMediaRouterAndroidBridge);\n"
+            "        int googleApiAvailabilityResult =\n",
+         "        BrowserMediaRouter router = new BrowserMediaRouter(nativeMediaRouterAndroidBridge);\n" + M159 +
+         "        int googleApiAvailabilityResult =\n", M159, "no Cast providers, no Play services call")
 
 # 4) WebOTP SMS backend: Iris's switch is checked FIRST, so Play services is never even asked
 p = "content/public/android/java/src/org/chromium/content/browser/sms/SmsProviderGms.java"

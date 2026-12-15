@@ -79,6 +79,16 @@ p = "chrome/browser/flags/android/chrome_feature_list.cc"
 new = "BASE_FEATURE(kLensOnQuickActionSearchWidget, base::FEATURE_DISABLED_BY_DEFAULT);  // Iris\n"
 s = open(p).read()
 if new in s: print("SKIP already applied: %s (Lens widget)" % p)
+elif "kLensOnQuickActionSearchWidget" not in s:
+    # 159 deleted the flag. The widget's Lens button is then shown only if SearchActivityPreferencesManager's
+    # isLensEnabled() -> LensController.isLensEnabled() says so, which step 4 forces to false. Prove that path.
+    q = ("chrome/browser/ui/android/searchactivityutils/java/src/org/chromium/chrome/browser/ui/searchactivityutils/"
+         "SearchActivityPreferencesManager.java")
+    t = open(q).read()
+    if (".setGoogleLensAvailable(isLensEnabled(context))" not in t or
+            "        return LensController.getInstance().isLensEnabled(params);\n" not in t):
+        die("%s: widget Lens button no longer gated by LensController.isLensEnabled (drift?)" % q)
+    print("SKIP %s : kLensOnQuickActionSearchWidget removed upstream; widget Lens gated by LensController (off)" % p)
 else:
     import re
     m = re.findall(r"BASE_FEATURE\(kLensOnQuickActionSearchWidget,\s*base::FEATURE_ENABLED_BY_DEFAULT\);\n", s)
@@ -126,6 +136,14 @@ for root, _, files in os.walk("chrome/browser/resources/settings"):
         if fp2 == "chrome/browser/resources/settings/lazy_load.ts": continue  # type/proxy re-exports only
         try: txt = open(fp2, errors="replace").read()
         except OSError: continue
+        if fp2 == "chrome/browser/resources/settings/route.ts":
+            # 159: route /ai/onDeviceAi. Allowed only while every mention sits inside the AI-page block, which
+            # exists only when showAiPage is true (Iris: false, apply-remove-ai-page.sh).
+            a = txt.find("  if (visibility.ai !== false && loadTimeData.getBoolean('showAiPage')) {\n")
+            b = txt.find("  if (visibility.appearance !== false) {\n", a)
+            inner = txt[a:b] if 0 <= a < b else ""
+            rest = txt.replace(inner, "") if inner else txt
+            if not ("onDeviceAi" in rest or "OnDeviceAi" in rest): continue
         if "onDeviceAi" in txt or "OnDeviceAi" in txt: outside.append(fp2)
 if outside: die("on-device AI settings now referenced outside settings/ai_page: %s (hide it there too)" % ", ".join(outside))
 print("GUARD ok: on-device AI toggle only on the hidden Settings AI page")
