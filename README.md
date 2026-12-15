@@ -327,9 +327,9 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Switches to block web fonts, autoplay, all downloads and QUIC, to stop sending the Referer, and to clear copied text after 30 seconds
 + Tracking parameters removed from links, with a switch to keep them
 + Blocked pop-ups can be opened once, without allowing the site
-+ A light theme by default (Monokai Pro Light) and Catppuccin Mocha in dark mode, with 114 colour palettes (57 light, 57 dark)
++ A light theme by default (Monokai Pro Light) and Catppuccin Mocha in dark mode, with 117 colour palettes (57 light, 60 dark), including three rainbow ones that give each menu icon its own colour
 + Round traffic-light window buttons and an optional see-through glass window [Ubuntu]
-+ A theme editor: your own colour for each part of the window, saved themes, and theme codes to share [Ubuntu]
++ A theme editor: your own colour for each part of the window and for scrollbars, saved themes, and theme codes to share [Ubuntu]
 + Websites drawn in your theme's colours, with a switch per site (off by default) [Ubuntu]
 + "Customize your toolbar" lists Iris's buttons, with new icons; Cast and Send to your devices are gone [Ubuntu]
 + The shield on Android too, with the same per-site settings as on Ubuntu
@@ -349,7 +349,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Certificate Transparency enforced: certificates must be publicly logged
 + Connection details: TLS version, cipher, hash, key exchange, server signature and ECH (in the shield on Ubuntu, in the lock icon on Android)
 + Cookies only sent back to the scheme and port that set them
-+ Encrypted DNS in secure mode: Quad9 by default, 45 resolvers to choose from
++ Encrypted DNS in secure mode with post-quantum resolvers only: Digitale Gesellschaft by default, 24 to choose from
 + HTTPS-Only mode: a warning before any http:// page
 + Full URLs in the address bar, www. and m. included
 + Websites can't reach your router, printer or localhost (Chromium default, kept)
@@ -367,6 +367,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Control-flow integrity (CFI, including indirect calls) with a ThinLTO release build
 + Strong stack protector, stack-clash protection and zero-initialised stack variables
 + Shadow call stack, plus pointer authentication and branch target checks (PAC/BTI) [Android]
++ A switch for strict memory tagging (MTE), off by default, for phones that support it [Android]
 + Hardened C++ library with bounds checks, and _FORTIFY_SOURCE (level 3 [Ubuntu])
 + Array-bounds traps and defined integer overflow (Chromium default, kept)
 + Full RELRO, non-executable stack and position-independent executables
@@ -456,12 +457,12 @@ gpg --import jegly.asc && gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
-SHA-256 of the 159.0.8154.80-1 files:
+SHA-256 of the 159.0.8154.80-2 files:
 
 ```
-b772c94123afc608b518fe6411ec7baf6c8e4547f61831b86840d2bab8390379  iris-browser-stable_159.0.8154.80-1_amd64.deb
-3017ed8fac879239d9a6756254d92f018bbba39ad3b6ccd7b8d8a49158df1990  iris-browser_159.0.8154.80-1_amd64.snap
-822ef898d3f230183853430f2ff1748ce2ac41207c7f7c5d231524369ccb41bb  iris-159.0.8154.80-1-pqc-signed.apk
+64173f5b377853d0106d9b7f43ff5b74ec0f85714a0766d0262edb33758f27d6  iris-browser-stable_159.0.8154.80-2_amd64.deb
+4449a2ebcabf58b53086e2dbf846ada9edef36a73cabc9e2a01e867c3dafd4d6  iris-browser_159.0.8154.80-2_amd64.snap
+c89fcb37ee34a029aebb1b394ca0db94a809ef69af7e97eaca5300ae098441e7  iris-159.0.8154.80-2-pqc-signed.apk
 ```
 
 The ML-DSA-87 check needs OpenSSL 3.5 or newer. `packaging/verify/iris-verify.sh <file>` runs all three and makes
