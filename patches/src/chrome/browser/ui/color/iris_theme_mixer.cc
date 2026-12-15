@@ -186,6 +186,27 @@ void AddIrisThemeMixer(ui::ColorProvider* provider,
   // --- Pages and panels. ---
   set(kNewTabPage, {kColorNewTabPageBackground});
   set(kSidePanel, {kColorSidePanelBackground, kColorSidePanelContentBackground});
+
+  // --- Scrollbars (jegly 2026-12-15). These colours are part of the colour
+  // map every renderer gets (ui/color/color_provider_utils.cc), and the
+  // native theme paints page scrollbars with them
+  // (ui/native_theme/native_theme_base.cc), so websites and built-in pages
+  // follow. Hover and press are shades of the picked colour. ---
+  if (set(kScrollbar, {ui::kColorWebNativeControlScrollbarThumb,
+                       ui::kColorWebNativeControlScrollbarThumbOverlayMinimalMode,
+                       ui::kColorWebNativeControlScrollbarArrowForeground,
+                       ui::kColorOverlayScrollbarFill})) {
+    mixer[ui::kColorWebNativeControlScrollbarThumbHovered] =
+        Over(ui::kColorSysOnSurface, ui::kColorWebNativeControlScrollbarThumb,
+             0x33);
+    mixer[ui::kColorWebNativeControlScrollbarThumbPressed] =
+        Over(ui::kColorSysOnSurface, ui::kColorWebNativeControlScrollbarThumb,
+             0x4D);
+    mixer[ui::kColorOverlayScrollbarFillHovered] = {
+        ui::kColorWebNativeControlScrollbarThumbHovered};
+  }
+  set(kScrollbarTrack, {ui::kColorWebNativeControlScrollbarTrack,
+                        ui::kColorWebNativeControlScrollbarCorner});
 }
 
 }  // namespace iris_theme

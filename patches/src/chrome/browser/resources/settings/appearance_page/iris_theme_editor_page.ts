@@ -109,6 +109,16 @@ export const THEME_GROUPS: ThemeGroup[] = [
       {key: 'side_panel', label: 'Side panel', fallbackVar: '--color-sys-base'},
     ],
   },
+  {
+    title: 'Scrollbars',
+    note: 'Used in websites and in Iris’s own pages.',
+    items: [
+      {key: 'scrollbar', label: 'Scrollbar',
+       fallbackVar: '--color-web-native-control-scrollbar-thumb'},
+      {key: 'scrollbar_track', label: 'Scrollbar track',
+       fallbackVar: '--color-web-native-control-scrollbar-track'},
+    ],
+  },
 ];
 
 const KNOWN_KEYS = new Set(THEME_GROUPS.flatMap(g => g.items.map(i => i.key)));

@@ -49,6 +49,9 @@ inline constexpr char kSuggestions[] = "suggestions";
 // Pages and panels
 inline constexpr char kNewTabPage[] = "ntp";
 inline constexpr char kSidePanel[] = "side_panel";
+// Scrollbars: websites and built-in pages (jegly 2026-12-15)
+inline constexpr char kScrollbar[] = "scrollbar";
+inline constexpr char kScrollbarTrack[] = "scrollbar_track";
 
 // Sets the browser-wide colours from the pref value (a dictionary of
 // "#rrggbb" strings; anything else is ignored).
