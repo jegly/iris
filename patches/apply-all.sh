@@ -110,6 +110,7 @@ PATCHES=(
   apply-network-sandbox         # Linux: network service sandboxed (seccomp + file allowlist) — RUNTIME TEST
   apply-payment-request-off     # Payment Request API + its Mojo binding gone (kWebPayments off)
   apply-no-platform-policy      # no admin/MDM policies (Linux /etc/chromium/policies, Android app restrictions)
+  apply-policy-test-page-off    # chrome://policy/test removed: policies can't be typed in by hand (open on unbranded builds)
   apply-wakelock-gate           # navigator.wakeLock actually removed (IDL had no gate)
   apply-managed-config-gate     # navigator.managed actually removed (IDL had no gate)
   apply-rebrand-logos           # remaining Chromium logos: WebUI 16/32 px, wordmarks, product SVGs, sidebar icon
@@ -233,6 +234,10 @@ PATCHES=(
   apply-gtk-mode-match          # desktop: GNOME/GTK colours all-or-nothing when GNOME and Iris light/dark disagree (157 regression: dark flash on new tab, dark text boxes)
   apply-ntp-no-flash            # new tab page background transparent (tab area is themed): no white/black flash on + with Iris palettes (needs glass-window)
   apply-adblock-max             # 3rd STATIC ad-block level (HaGeZi Ultimate + TIF medium + Fake), off by default - issue #2  (last: its Android/desktop anchors are edited by earlier patches)
+  apply-no-cloud-management     # no cloud management or MDM by any route (last: edits files earlier patches edit)
+  apply-no-device-trust         # no enterprise device trust: helper program, installer step, key manager, page-load check (after no-cloud-management)
+  apply-no-enterprise-services  # no remote commands, enterprise reporting, company certificates or connectors (after no-device-trust)
+  apply-no-management-pages     # no chrome://management, chrome://policy or chrome://connectors-internals (after no-enterprise-services)
 )
 for p in "${PATCHES[@]}"; do
   echo "================ $p"
