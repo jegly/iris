@@ -400,8 +400,8 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Clicks on browser prompts ignored while a picture-in-picture window covers them [Ubuntu]
 + PDFs open in your system viewer instead of inside the browser
 + Media licence requests over HTTPS only, with size limits
-- Admin and MDM policies: nothing outside the browser can reconfigure it
-- Kerberos and enterprise management features, left out of the build
+- Admin, cloud and MDM policies by any route, and the policy and management pages: nothing outside the browser can reconfigure it
+- Enterprise reporting, remote commands, device trust and company certificates switched off; Kerberos left out of the build
 - Offers to save passwords, addresses and cards (use a dedicated password manager)
 + Saved passwords filled in only after you pick the account
 - First-run welcome and import prompts [Ubuntu]
@@ -457,12 +457,12 @@ gpg --import jegly.asc && gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
-SHA-256 of the 159.0.8154.80-2 files:
+SHA-256 of the 159.0.8154.107-1 files:
 
 ```
-64173f5b377853d0106d9b7f43ff5b74ec0f85714a0766d0262edb33758f27d6  iris-browser-stable_159.0.8154.80-2_amd64.deb
-4449a2ebcabf58b53086e2dbf846ada9edef36a73cabc9e2a01e867c3dafd4d6  iris-browser_159.0.8154.80-2_amd64.snap
-c89fcb37ee34a029aebb1b394ca0db94a809ef69af7e97eaca5300ae098441e7  iris-159.0.8154.80-2-pqc-signed.apk
+fc54f144fd046f4f3833235622851c98884e17a9910798d1520efda44a18f9bd  iris-browser-stable_159.0.8154.107-1_amd64.deb
+00f5fb5e6fe1fb0d6cb5586543ff0969e3204211bec7e9733dde4a7e433f8066  iris-browser_159.0.8154.107-1_amd64.snap
+1a7aadcee7e491a205cf1fc5080869984f1d8d954211dd96d8e4d38a1d3dd6ea  iris-159.0.8154.107-1-pqc-signed.apk
 ```
 
 The ML-DSA-87 check needs OpenSSL 3.5 or newer. `packaging/verify/iris-verify.sh <file>` runs all three and makes
