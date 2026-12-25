@@ -355,6 +355,7 @@
             <li class="add"><span class="sign">+</span><span>Websites can't reach your router, printer or <code>localhost</code> <span class="why">(Chromium default, kept)</span></span></li>
             <li class="add"><span class="sign">+</span><span>Cache, connections and storage partitioned per site, with no shared cache for common third-party files</span></li>
             <li class="rm"><span class="sign">−</span><span>Trust in eMudhra (emSign) root certificates <span class="why">(private keys of eight of its intermediate certificates could be computed)</span></span></li>
+            <li class="rm"><span class="sign">−</span><span>Trust in certificate authorities installed on the computer <span class="why">(can be turned back on in the certificate manager)</span> <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Certificate authorities with P-256 keys distrusted from 15 March 2027, or now with a toggle <span class="why">(Settings → Privacy and security → Iris hardening; Google, GitHub and Cloudflare sites break today)</span></span></li>
             <li class="add"><span class="sign">+</span><span>Cookies and saved logins encrypted with a key from your desktop keyring <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Lookalike-domain (IDN homograph) warnings <span class="why">(Chromium default, kept)</span></span></li>
@@ -385,7 +386,7 @@
             <li class="add"><span class="sign">+</span><span>Strict site isolation on desktop and Android: every site in its own process</span></li>
             <li class="add"><span class="sign">+</span><span>Origin-keyed processes and strict origin isolation, so subdomains are separated too</span></li>
             <li class="add"><span class="sign">+</span><span>Error pages and sandboxed iframes in isolated processes</span></li>
-            <li class="add"><span class="sign">+</span><span>V8 heap sandbox; web renderers run JIT-less with a tighter sandbox</span></li>
+            <li class="add"><span class="sign">+</span><span>V8 heap sandbox; web pages run without JIT, and a page process that asks for executable memory is closed</span></li>
             <li class="add"><span class="sign">+</span><span>The network service, which handles everything from the internet, sandboxed too <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Other programs running as you can't read the browser's memory <span class="plat">Ubuntu</span></span></li>
             <li class="add"><span class="sign">+</span><span>Setuid sandbox helper and AppArmor profile in the .deb, so the full sandbox works without user namespaces <span class="plat">Ubuntu</span></span></li>
@@ -419,6 +420,7 @@
             <li class="add"><span class="sign">+</span><span>App lock with fingerprint, and screenshots blocked. The lock screen shows no text, only the app icon</span></li>
             <li class="add"><span class="sign">+</span><span>Exit in the menu: closes Iris completely, deleting your data first if it's set to clear on exit</span></li>
             <li class="rm"><span class="sign">−</span><span>Trust in user-installed CA certificates <span class="why">(blocks TLS interception)</span></span></li>
+            <li class="rm"><span class="sign">−</span><span>Remote debugging and the crash handler</span></li>
             <li class="rm"><span class="sign">−</span><span>Google Play services, Firebase, Play Core and ML Kit code, left out of the app</span></li>
             <li class="rm"><span class="sign">−</span><span>Android and Google cloud backups of browser data</span></li>
             <li class="rm"><span class="sign">−</span><span>The first-run setup flow and DRM preprovisioning at startup</span></li>

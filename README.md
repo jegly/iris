@@ -49,7 +49,7 @@ Removed or switched off, the high-complexity and high-risk web functionality:
 Hardened, so what is left is harder to exploit:
 
 - **Strict site and origin isolation**
-- **Hardened renderer and process configuration** (JIT-less renderers, a sandboxed network service)
+- **Hardened renderer and process configuration** (web pages run without JIT and can't create executable memory, a sandboxed network service)
 - **Control-flow and memory-corruption mitigations**
 - **Aggressive permission restrictions**: notifications, clipboard and more stay blocked until you allow a site
 - **TLS 1.3 minimum and hardened cryptographic defaults**
@@ -138,7 +138,7 @@ The last six rows are things Iris deliberately leaves out, so a 🔴 there is a 
 | **Screen sharing disabled** | 🟢 | 🔴 |
 | **Strict site isolation** | 🟢 | 🟢 |
 | **Strict origin isolation** | 🟢 | 🟡 |
-| **JIT-less renderer sandbox** | 🟢 | 🔴 |
+| **Executable memory blocked in pages without JIT** | 🟢 | 🟡 |
 | **CFI / compiler hardening** | 🟢 | 🟢 |
 | **Memory-safe image decoders** | 🟢 | 🟡 |
 | **Built-in ad blocking** | 🟢 | 🟡 |
@@ -355,6 +355,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Websites can't reach your router, printer or localhost (Chromium default, kept)
 + Cache, connections and storage partitioned per site, with no shared cache for common third-party files
 - Trust in eMudhra (emSign) root certificates (private keys of eight of its intermediate certificates could be computed)
+- Trust in certificate authorities installed on the computer (can be turned back on in the certificate manager) [Ubuntu]
 + Certificate authorities with P-256 keys distrusted from 15 March 2027, or now with a toggle (Settings → Privacy and security → Iris hardening; Google, GitHub and Cloudflare sites break today)
 + Cookies and saved logins encrypted with a key from your desktop keyring [Ubuntu]
 + Lookalike-domain (IDN homograph) warnings (Chromium default, kept)
@@ -385,7 +386,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Strict site isolation on desktop and Android: every site in its own process
 + Origin-keyed processes and strict origin isolation, so subdomains are separated too
 + Error pages and sandboxed iframes in isolated processes
-+ V8 heap sandbox; web renderers run JIT-less with a tighter sandbox
++ V8 heap sandbox; web pages run without JIT, and a page process that asks for executable memory is closed
 + The network service, which handles everything from the internet, sandboxed too [Ubuntu]
 + Other programs running as you can't read the browser's memory [Ubuntu]
 + Setuid sandbox helper and AppArmor profile in the .deb, so the full sandbox works without user namespaces [Ubuntu]
@@ -419,6 +420,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + App lock with fingerprint, and screenshots blocked. The lock screen shows no text, only the app icon
 + Exit in the menu: closes Iris completely, deleting your data first if it's set to clear on exit
 - Trust in user-installed CA certificates (blocks TLS interception)
+- Remote debugging and the crash handler
 - Google Play services, Firebase, Play Core and ML Kit code, left out of the app
 - Android and Google cloud backups of browser data
 - The first-run setup flow and DRM preprovisioning at startup
