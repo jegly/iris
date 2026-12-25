@@ -75,6 +75,7 @@ PATCHES=(
   apply-ua-client-hints-off     # never any Sec-CH-UA*: not by default, and sites cannot opt in (Accept-CH/Critical-CH/meta)
   apply-origin-trials-off       # no origin trials: tokens cannot re-enable cut features
   apply-android-user-ca-distrust # Android: user-installed CAs not trusted (feature IrisTrustAndroidUserCAs)
+  apply-linux-system-ca-distrust # Linux: CAs in the NSS database not trusted unless switched on in the certificate manager
   apply-android-scs-target-only # Android: shadow call stack only for the arm64 target toolchain (gn assert on host)
   apply-android-omnibox-novr    # Android: omnibox/searchbox build with enable_vr=false (guards GetVectorIcon callers)
   apply-android-hide-gpm        # Android: hide Google Password Manager (closed-source backend; never works in Iris)
@@ -152,6 +153,7 @@ PATCHES=(
   apply-storage-encryption      # bookmarks + open-tab session files encrypted ONLY (upstream wrote a plain-text copy too)
   apply-extra-hardening         # passwords fill only on account select; scheme- + port-bound cookies
   apply-remote-debugging-guard  # no --remote-debugging-port/pipe on the real profile (as Google Chrome; infostealers)
+  apply-android-no-remote-debugging # Android: USB web debugging socket (chrome://inspect) never opened
   apply-no-load-extension       # --load-extension ignored (as Google Chrome); Load unpacked in chrome://extensions still works
   apply-lock-screen-theme       # 'Iris is locked' window uses the user's palette + Light/Dark (needs app-lock, catppuccin)
   apply-settings-safety-hub-trim # Safety Hub: no 'organization turned off passwords' card, no Google 'keeps you safe' links
@@ -175,6 +177,7 @@ PATCHES=(
   apply-android-no-google-services-footer # Android: no "go to Google Services" footer in Privacy and security
   apply-no-sharedarraybuffer    # SharedArrayBuffer off everywhere (side-channel timer)
   apply-no-crash-dumps          # Crashpad never writes minidumps to disk
+  apply-no-crash-handler        # crash handler never started, no process debugged (Linux + Android); signal hook kept for WebAssembly + memory tagging
   apply-extensions-on-click     # new extensions: site access "on click" unless ticked at install
   apply-email-verification-off  # no automatic email verification (Email Verification Protocol off)
   apply-site-settings-defaults  # Auto-verify BLOCK, Protected content ASK (Android), JS optimisation BLOCK (after iris-permissions)
@@ -225,6 +228,8 @@ PATCHES=(
   apply-iris-hardening-security # Security page folded into Iris hardening (desktop); Safe Browsing off by default + no menu nag (needs iris-hardening-page, strict-pq-tls)
   apply-p256-toggle             # Settings toggle 'Distrust P-256 certificate authorities now' (desktop hardening page + Android); needs p256-ca-distrust, strict-pq-tls, hardening pages
   apply-mte-toggle              # Android switch 'Strict memory tagging (MTE)', off by default: all processes, sync, fatal; needs p256-toggle
+  apply-android-dcl-jitless     # Android: --jitless in every sandboxed process when the OS blocks memory code loading (GrapheneOS); stock unchanged
+  apply-jitless-no-exec-memory  # Linux + Android: page processes without JIT are killed if they ask for executable memory (seccomp; idea: Vanadium 0233 + 0234)
   apply-indigo-off              # Indigo (AI image replacement) kept off + its context-menu entry off
   apply-android-no-privacy-guide # Android: Privacy and security -> Privacy guide row removed (desktop: settings-cleanup)
   apply-third-party-notices     # fonts (OFL) + Catppuccin (MIT) notices in /usr/share/doc (after apply-adblock)

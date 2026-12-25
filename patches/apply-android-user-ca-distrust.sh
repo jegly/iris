@@ -2,8 +2,8 @@
 # Iris — Android: do NOT trust user-installed CA certificates by default (approved by jegly 2026-09-26;
 # verified against checkout 2026-09-26). Idea from Cromite ("Disable UserCertificates by default"); own code.
 # WHY: a user-installed CA (Settings > Security > Install certificate, MDM, "VPN" / "ad-block" apps, stalkerware)
-# can MITM every TLS connection. Chromium on Android trusts them by default; desktop Iris doesn't consult an OS
-# user store at all (Linux = Chrome Root Store only).
+# can MITM every TLS connection. Chromium on Android trusts them by default. Linux also read a user store (NSS): see
+# apply-linux-system-ca-distrust.sh (2026-12-25; this note used to say Linux = Chrome Root Store only, which was wrong).
 #
 # MECHANISM (verified):
 # - Android builds with chrome_root_store_optional (net/features.gni:52) and Chrome always turns the Chrome Root
