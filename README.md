@@ -49,7 +49,7 @@ Removed or switched off, the high-complexity and high-risk web functionality:
 Hardened, so what is left is harder to exploit:
 
 - **Strict site and origin isolation**
-- **Hardened renderer and process configuration** (web pages run without JIT and can't create executable memory, a sandboxed network service)
+- **Hardened renderer and process configuration** (web pages run without JIT and can't create executable memory; the network service is sandboxed too)
 - **Control-flow and memory-corruption mitigations**
 - **Aggressive permission restrictions**: notifications, clipboard and more stay blocked until you allow a site
 - **TLS 1.3 minimum and hardened cryptographic defaults**
