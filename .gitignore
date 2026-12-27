@@ -7,6 +7,7 @@
 /patches/*
 !/patches/*.sh
 !/patches/check-applied.py
+!/patches/iris_lit_edit.py
 !/patches/src/
 !/patches/gms-stubs/
 !/build/
