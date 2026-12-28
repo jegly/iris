@@ -194,6 +194,7 @@ PATCHES=(
   apply-adblock-extra           # "Block more ads and trackers": second bundled ruleset (StevenBlack, HaGeZi, AdGuard DNS, URLhaus), setting on desktop + Android
   apply-privacy-toggles-1       # toggles: JavaScript off, service workers off, WebGL off completely, ask before every download (needs adblock-extra)
   apply-privacy-toggles-2       # toggles: coarser timers, UTC + US English, memory-only cache, clear on exit, extensions off (needs shredder + toggles-1)
+  apply-extensions-off          # extensions off by default (Settings switch "Turn off extensions" is on); after privacy-toggles-2
   apply-timer-precision         # timers never finer than 1 ms (needs privacy-toggles-2)
   apply-web-recolor             # Recolour websites: Blink auto-dark engine + Iris colour filter mapping pages onto the theme; per site (needs privacy-toggles-2, iris-permissions)
   apply-privacy-toggles-3       # toggles: block ads (on), web fonts, referrers, QUIC, autoplay, clipboard, JIT everywhere, WebGL/Google sign-in defaults
