@@ -263,6 +263,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 
 ```diff
 - Google sign-in and sync, cross-device sign-in and shared tab groups
++ No tabs from other devices
 - Search suggestions sent as you type, and mistyped addresses sent to Google for suggestions
 - Translate offers, spellcheck dictionary downloads and autofill server lookups
 - Built-in AI: Prompt, Summarizer, Writer, Rewriter, Translator and language-detection APIs, the on-device model, AI checkout scanning and the AI settings page
@@ -374,6 +375,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Full RELRO, non-executable stack and position-independent executables
 + PartitionAlloc hardening in every process; internal safety checks kept on in release
 + Memory-safe Rust decoders for JPEG, JPEG XL, ICO and BMP images
++ Memory-safe Rust decoders for chunked web responses and security key data
 + Profile-guided optimisation for a faster browser
 - Hardware video decode, SwiftShader, remote desktop, VR/AR, Widevine DRM and the on-device AI model, all left out of the build
 - Printing and local-network device discovery
@@ -386,8 +388,10 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Strict site isolation on desktop and Android: every site in its own process
 + Origin-keyed processes and strict origin isolation, so subdomains are separated too
 + Error pages and sandboxed iframes in isolated processes
++ The cache of compiled scripts is kept separate for each site
 + V8 heap sandbox; web pages run without JIT, and a page process that asks for executable memory is closed
 + The network service, which handles everything from the internet, sandboxed too [Ubuntu]
++ The network service never runs without its sandbox. If the sandbox can't start, pages don't load [Ubuntu]
 + Other programs running as you can't read the browser's memory [Ubuntu]
 + Setuid sandbox helper and AppArmor profile in the .deb, so the full sandbox works without user namespaces [Ubuntu]
 ```
@@ -407,6 +411,7 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Saved passwords filled in only after you pick the account
 - First-run welcome and import prompts [Ubuntu]
 - Remote debugging, and the --load-extension launch flag
++ Other programs can't add extensions, and extensions can only use the debugger in Developer mode [Ubuntu]
 - XSLT (an old attack surface)
 ```
 
@@ -421,6 +426,8 @@ Iris starts from upstream Chromium source and applies small, documented patches 
 + Exit in the menu: closes Iris completely, deleting your data first if it's set to clear on exit
 - Trust in user-installed CA certificates (blocks TLS interception)
 - Remote debugging and the crash handler
++ A computer connected with USB debugging can't profile Iris or start it with its own switches
++ Iris doesn't offer your open page to your other devices (Handoff) [Android 17]
 - Google Play services, Firebase, Play Core and ML Kit code, left out of the app
 - Android and Google cloud backups of browser data
 - The first-run setup flow and DRM preprovisioning at startup
@@ -444,7 +451,7 @@ Hardening has a cost. These are the ones you are most likely to notice.
 - **Old sites and Wi-Fi sign-in pages.** Sites that only support TLS 1.2 or plain HTTP show a warning or won't connect. Encrypted DNS never falls back to plain DNS, so some hotel and airport Wi-Fi sign-in pages won't load until you switch secure DNS off.
 - **Printing.** Printing is switched off, including "Save as PDF". To keep a copy of a page, save it or take a screenshot.
 - **Autofill, saved passwords and payment sheets.** Iris doesn't offer to save addresses, cards or passwords, and sites can't open the browser's payment sheet, so checkouts use their normal card form. A dedicated password manager is the better place for logins.
-- **Extension updates.** Extensions work, but they don't update themselves unless you switch that on. Update checks go to the Chrome Web Store, which sees which extensions you have.
+- **Extensions (Ubuntu).** Extensions are off. You can switch them on in Settings and restart Iris. They don't update themselves unless you switch that on too. Update checks go to the Chrome Web Store, which sees which extensions you have.
 - **A forgotten app-lock passphrase.** There's no recovery. Your cookies, logins, bookmarks and tabs are lost, and you start over with a new profile.
 - **Logins across ports.** Cookies stay with the port that set them, so services on other ports need their own sign-in.
 - **Company-managed setups.** Iris ignores admin and MDM policies and has no Kerberos sign-in, so workplaces can't manage it centrally.
