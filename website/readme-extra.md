@@ -22,12 +22,33 @@ sure the keys are mine. My keys are also in `keys/`:
 - ML-DSA-87: `sha256sum jegly-mldsa87.pub.pem` = `3c57473c5b1158c5854d97072db1aca4364c75145aef46130f465a7969e5f91f`
 - GPG: `6B84 F8EB 46B9 B634 0BF4 A0E1 A5A5 6CEB 0244 5D37`
 
+## Check the source
+
+Every release from 159.0.8154.112 on includes `iris-<version>-source.zip`, covered by the signed `SHA256SUMS`. Inside:
+
+- every Iris patch, the build settings, icons and ad-block lists, from the exact release commit
+- `SOURCE-MANIFEST.txt`: the exact Chromium commit, the Iris commit, the build settings and the hash of every file Iris
+  changes or adds
+- `iris-changes.diff`: everything Iris changes in Chromium, in one file you can read (images and ad-block lists are
+  only listed by name)
+
+To check it against official Chromium, get the same Chromium commit with `target_os = ["android", "linux"]` in
+`.gclient`, check out the Iris commit named in the manifest, run `patches/apply-all.sh`, then:
+
+```bash
+python3 packaging/verify/iris-source-manifest.py make ~/path/to/chromium/src . > ../mine.txt
+python3 packaging/verify/iris-source-manifest.py compare ~/path/to/SOURCE-MANIFEST.txt ../mine.txt
+```
+
+`SAME SOURCE` means you have the source I say I built from. It doesn't prove the download was built from it. To check
+that, build it yourself and compare the files.
+
 ## Building from source
 
 Iris is a set of small, guarded patch scripts applied to an upstream Chromium checkout, plus build configs.
 
 1. Get Chromium (`depot_tools`, `fetch chromium`) and check out the base commit
-   `1d17a2e2ee147bb7d6ae2ab6abdb3a2510c17775` (Chromium 156.0.8078.47).
+   `320e043c27115e490236803d38a3bac84239eff5` (Chromium 159.0.8154.112).
 2. The ad-block ruleset is included in `adblock/dist/`. `adblock/build-ruleset.sh` rebuilds it from fresh lists.
 3. Apply everything: `patches/apply-all.sh ~/path/to/chromium/src`. Each script checks the code it changes and
    stops with an error if upstream has drifted; re-running is safe.

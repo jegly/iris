@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Iris — rebrand: name (Chromium->Iris), author (->jegly), icons.
 # Verified against checkout 2026-09-25. Idempotent; safe to re-run.
-# Run from Chromium src root.  Requires icons pre-generated in
-#   ~/Documents/iris/branding/icon/generated/
+# Run from anywhere. Uses the icons in branding/icon/generated/ of this repository.
 set -euo pipefail
 SRC="${1:-$HOME/Documents/chromium/src}"
-ICONS="${2:-$HOME/Documents/iris/branding/icon/generated}"
+ICONS="${2:-$(cd "$(dirname "$0")/.." && pwd)/branding/icon/generated}"
 cd "$SRC"
 
 # --- 1. BRANDING file (product name + author + ids) ---
