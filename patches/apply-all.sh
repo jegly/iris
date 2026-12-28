@@ -250,6 +250,7 @@ PATCHES=(
   apply-no-enterprise-services  # no remote commands, enterprise reporting, company certificates or connectors (after no-device-trust)
   apply-no-management-pages     # no chrome://management, chrome://policy or chrome://connectors-internals (after no-enterprise-services)
   apply-no-other-device-tabs    # no 'Tabs from other devices' (History page, History menu), Android 17 Handoff off (after degoogle-prefs)
+  apply-android-debug-leftovers # Android: no USB profiling, no start-up switches over USB debugging, phone maker settings only from system apps (after the manifest patches)
 )
 for p in "${PATCHES[@]}"; do
   echo "================ $p"
