@@ -50,6 +50,7 @@ PATCHES=(
   apply-webgpu-off              # kWebGPUService default OFF (was silently ON: Linux here + Android)
   apply-default-switches        # launcher switches compiled in (Android has no launcher)
   apply-flags-group5            # jegly's flags: Rusty ICO/JPEG, Android site-per-process, 3 Google svcs off
+  apply-rust-decoders           # Rust decoders for chunked HTTP and CBOR (WebAuthn, security keys); JPEG + ICO are in flags-group5
   apply-webrtc-off              # RTCPeerConnection gated behind IrisWebRTC (off)
   apply-webrtc-media-off        # also remove navigator.mediaDevices / getUserMedia / webkitGetUserMedia (needs webrtc-off)
   apply-web-apis-off            # MediaRecorder, captureStream, WebCodecs codecs, WebTransport, navigator.geolocation (IrisWebRTC gate) + legacy FileSystem / <geolocation> (blink list)
@@ -71,6 +72,7 @@ PATCHES=(
   # --- Phase A (approved 2026-09-26; research/phase-a-decisions.md). apply-default-switches above also carries
   #     the Phase-A Blink cut list (41 features) and upgrades an already-inserted list in place. ---
   apply-phase-a-flips           # HSTS top-level only, HTTPS-Only, PDF external, spellcheck/autofill/pw-save off, 5 permissions BLOCK, Android location w/o Play Services
+  apply-code-cache-split        # compiled-code cache split per top-level site, like the HTTP cache
   apply-phase-a-gates           # new Iris* gates: screen details, keyboard map, badging, vibration, WCO, ink, breakout box, netinfo (json5)
   apply-ua-client-hints-off     # never any Sec-CH-UA*: not by default, and sites cannot opt in (Accept-CH/Critical-CH/meta)
   apply-origin-trials-off       # no origin trials: tokens cannot re-enable cut features
@@ -109,6 +111,7 @@ PATCHES=(
   apply-secret-portal-encryption # Linux: encrypt cookies/logins with the Secret-portal key (fixes snap "basic" store)
   apply-tracking-param-strip    # strip utm_*/fbclid/gclid/... from navigations (new code in patches/src/)
   apply-network-sandbox         # Linux: network service sandboxed (seccomp + file allowlist) — RUNTIME TEST
+  apply-network-sandbox-no-fallback # Linux: a failed start never makes the network service run without its sandbox (after network-sandbox)
   apply-payment-request-off     # Payment Request API + its Mojo binding gone (kWebPayments off)
   apply-no-platform-policy      # no admin/MDM policies (Linux /etc/chromium/policies, Android app restrictions)
   apply-policy-test-page-off    # chrome://policy/test removed: policies can't be typed in by hand (open on unbranded builds)
@@ -153,6 +156,7 @@ PATCHES=(
   apply-storage-encryption      # bookmarks + open-tab session files encrypted ONLY (upstream wrote a plain-text copy too)
   apply-extra-hardening         # passwords fill only on account select; scheme- + port-bound cookies
   apply-remote-debugging-guard  # no --remote-debugging-port/pipe on the real profile (as Google Chrome; infostealers)
+  apply-debugger-api-devmode    # extensions: debugger API only with Developer mode on
   apply-android-no-remote-debugging # Android: USB web debugging socket (chrome://inspect) never opened
   apply-no-load-extension       # --load-extension ignored (as Google Chrome); Load unpacked in chrome://extensions still works
   apply-lock-screen-theme       # 'Iris is locked' window uses the user's palette + Light/Dark (needs app-lock, catppuccin)
@@ -179,6 +183,7 @@ PATCHES=(
   apply-no-crash-dumps          # Crashpad never writes minidumps to disk
   apply-no-crash-handler        # crash handler never started, no process debugged (Linux + Android); signal hook kept for WebAssembly + memory tagging
   apply-extensions-on-click     # new extensions: site access "on click" unless ticked at install
+  apply-block-external-extensions # extensions: folders where other programs drop extensions are not read
   apply-email-verification-off  # no automatic email verification (Email Verification Protocol off)
   apply-site-settings-defaults  # Auto-verify BLOCK, Protected content ASK (Android), JS optimisation BLOCK (after iris-permissions)
   apply-site-settings-defaults2 # more Site settings default to Not allowed (storage access, local network, downloads, device APIs, ...)
