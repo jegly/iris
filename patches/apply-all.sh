@@ -249,6 +249,7 @@ PATCHES=(
   apply-no-device-trust         # no enterprise device trust: helper program, installer step, key manager, page-load check (after no-cloud-management)
   apply-no-enterprise-services  # no remote commands, enterprise reporting, company certificates or connectors (after no-device-trust)
   apply-no-management-pages     # no chrome://management, chrome://policy or chrome://connectors-internals (after no-enterprise-services)
+  apply-no-other-device-tabs    # no 'Tabs from other devices' (History page, History menu), Android 17 Handoff off (after degoogle-prefs)
 )
 for p in "${PATCHES[@]}"; do
   echo "================ $p"
